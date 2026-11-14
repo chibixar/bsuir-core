@@ -1,0 +1,12 @@
+[package]
+name = "bsuir-core"
+version = "0.1.0"
+entrypoint = "lib.typ"
+authors = ["kifouren"]
+license = "MIT"
+description = "Оформление пояснительных записок и отчетов по СТП 01-2024 БГУИР"
+keywords = ["bsuir", "бгуир", "стп", "gost", "гост", "report", "thesis"]
+categories = ["thesis", "report"]
+disciplines = ["computer-science", "engineering", "education"]
+compiler = "0.14.0"
+exclude = ["examples", "template", "STP 2024.pdf"]

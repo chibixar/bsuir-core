@@ -1,0 +1,225 @@
+fed-increase:
+  type: Article
+  title: "ФРС США впервые за три года повысила ставку. Укрепится ли доллар?"
+  author: "Светлов, Михаил"
+  language: ru
+  date: "2026-09-17"
+  publisher:
+    name: MYFIN
+  url: "https://myfin.by/article/economy/frs-ssa-vpervye-za-tri-goda-povysila-stavku-ukrepitsa-li-dollar-48495"
+fed-new-chair:
+  type: Article
+  title: "В США с минимальным перевесом утвердили нового главу ФРС: чего от него ждут"
+  author: "Светлов, Михаил"
+  language: ru
+  date: "2026-05-14"
+  publisher:
+    name: MYFIN
+  url: "https://myfin.by/article/economy/v-ssa-s-minimalnym-perevesom-utverdili-novogo-glavu-frs-cego-ot-nego-zdut-45530"
+fed-investigation:
+  type: Article
+  title: "Statement from Federal Reserve Chair Jerome H. Powell"
+  language: en
+  date: "2026-01-11"
+  publisher:
+    name: "Board of Governors of the Federal Reserve System"
+    location: Washington
+  author: "Powell, Jerome H."
+  url: "https://www.federalreserve.gov/newsevents/speech/powell20260111a.htm"
+fed-explained:
+  type: Book
+  title: "The Fed Explained: What the Central Bank Does"
+  date: "2021-08"
+  page-total: 131
+  language: en
+  publisher:
+    name: "Board of Governors of the Federal Reserve System"
+    location: Washington
+  edition: 11
+  url: "https://www.federalreserve.gov/aboutthefed/files/the-fed-explained.pdf"
+  serial-number:
+    issn: "0199-9729"
+    doi: "10.17016/0199-9729.11"
+
+rey-global-cycle:
+  type: Report
+  title: "Dilemma not Trilemma: The Global Financial Cycle and Monetary Policy Independence"
+  genre: "NBER Working Paper № 21162"
+  author: "Rey, Hélène"
+  language: en
+  date: "2015-05"
+  publisher:
+    name: National Bureau of Economic Research
+    location: Cambridge, MA
+  url: "https://www.nber.org/papers/w21162"
+  serial-number:
+    doi: "10.3386/w21162"
+frh-panic-1907:
+  type: Article
+  title: "The Panic of 1907"
+  author: ["Moen, Jon R.", "Tallman, Ellis W."]
+  language: en
+  date: "2015-12-04"
+  publisher:
+    name: Federal Reserve History
+  url: "https://www.federalreservehistory.org/essays/panic-of-1907"
+frh-fed-act:
+  type: Article
+  title: "Federal Reserve Act Signed into Law"
+  language: en
+  date: "2013-11-22"
+  publisher:
+    name: Federal Reserve History
+  url: "https://www.federalreservehistory.org/essays/federal-reserve-act-signed"
+frh-banking-act:
+  type: Article
+  title: "Banking Act of 1935"
+  author: ["Richardson, Gary", "Komai, Alejandro", "Gou, Michael"]
+  language: en
+  date: "2013-11-22"
+  publisher:
+    name: Federal Reserve History
+  url: "https://www.federalreservehistory.org/essays/banking-act-of-1935"
+humphrey-hawkins:
+  type: Legislation
+  title: "Full Employment and Balanced Growth Act of 1978"
+  genre: "Public Law 95-523, 92 Stat. 1887"
+  language: en
+  date: "1978-10-27"
+  url: "https://www.govinfo.gov/content/pkg/STATUTE-92/pdf/STATUTE-92-Pg1887.pdf"
+fed-faq-independence:
+  type: Web
+  title: 'What does it mean that the Federal Reserve is "independent within the government"?'
+  language: en
+  publisher:
+    name: "Board of Governors of the Federal Reserve System"
+    location: Washington
+  url: "https://www.federalreserve.gov/faqs/about_12799.htm"
+fed-faq-ownership:
+  type: Web
+  title: "Who owns the Federal Reserve?"
+  language: en
+  publisher:
+    name: "Board of Governors of the Federal Reserve System"
+    location: Washington
+  url: "https://www.federalreserve.gov/faqs/about_14986.htm"
+hammes-districts:
+  type: Article
+  title: "Locating Federal Reserve Districts and Headquarters Cities"
+  author: "Hammes, David"
+  language: en
+  date: "2001-09-01"
+  publisher:
+    name: Federal Reserve Bank of Minneapolis
+  url: "https://www.minneapolisfed.org/article/2001/locating-federal-reserve-districts-and-headquarters-cities"
+wheelock-redraw:
+  type: Article
+  title: "The enduring structure of the Federal Reserve System: Is it time to redraw the map?"
+  author: ["Wheelock, David", "Jaremski, Matthew"]
+  language: en
+  date: "2015-10-25"
+  publisher:
+    name: CEPR VoxEU
+  url: "https://cepr.org/voxeu/columns/enduring-structure-federal-reserve-system-it-time-redraw-map"
+fed-board-members:
+  type: Web
+  title: "Board Members"
+  language: en
+  date: "2026-05-28"
+  publisher:
+    name: "Board of Governors of the Federal Reserve System"
+    location: Washington
+  url: "https://www.federalreserve.gov/aboutthefed/bios/board/default.htm"
+pbs-powell:
+  type: Article
+  title: "Powell says he will stay on Fed board after chair term ends, addressing Trump's attacks"
+  language: en
+  date: "2026-04-29"
+  publisher:
+    name: PBS News
+  url: "https://www.pbs.org/newshour/show/powell-says-he-will-stay-on-fed-board-after-chair-term-ends-addressing-trumps-attacks"
+fed-act:
+  type: Legislation
+  title: "Federal Reserve Act"
+  language: en
+  publisher:
+    name: "Board of Governors of the Federal Reserve System"
+    location: Washington
+  url: "https://www.federalreserve.gov/aboutthefed/fract.htm"
+ecb-mandate:
+  type: Web
+  title: "Monetary policy: Introduction"
+  language: en
+  publisher:
+    name: European Central Bank
+  url: "https://www.ecb.europa.eu/mopo/intro/html/index.en.html"
+nyfed-rrp-faq:
+  type: Web
+  title: "FAQs: Reverse Repurchase Agreement Operations"
+  language: en
+  publisher:
+    name: Federal Reserve Bank of New York
+  url: "https://www.newyorkfed.org/markets/rrp_faq.html"
+discount-stigma:
+  type: Article
+  title: "Stigma and the discount window"
+  author: ["Carlson, Mark", "Rose, Johnathan D."]
+  language: en
+  date: "2017-12-09"
+  publisher:
+    name: Board of Governors of the Federal Reserve System
+    location: Washington
+  url: "https://www.federalreserve.gov/econres/notes/feds-notes/stigma-and-the-discount-window-20171219.html"
+  parent:
+    type: blog
+    title: "FEDS Notes"
+armantier-stigma:
+  type: Article
+  title: "Discount window stigma during the 2007–2008 financial crisis"
+  author:
+    ["Armantier, Olivier", "Ghysels, Eric", "Sarkar, Asani", "Shrader, Jeffrey"]
+  language: en
+  date: 2015
+  page-range: 317–335
+  serial-number:
+    doi: "10.1016/j.jfineco.2015.08.006"
+  parent:
+    type: Periodical
+    title: Journal of Financial Economics
+    volume: 118
+    issue: 2
+gurkaynak-words:
+  type: Article
+  title: "Do Actions Speak Louder Than Words? The Response of Asset Prices to Monetary Policy Actions and Statements"
+  author: ["Gürkaynak, Refet S.", "Sack, Brian", "Swanson, Eric T."]
+  language: en
+  date: 2005-05
+  page-range: 55–93
+  parent:
+    type: Periodical
+    title: International Journal of Central Banking
+    volume: 1
+    issue: 1
+fednow-launch:
+  type: Article
+  title: "Federal Reserve announces that its new system for instant payments, the FedNow Service, is now live"
+  language: en
+  date: "2023-07-20"
+  publisher:
+    name: "Board of Governors of the Federal Reserve System"
+    location: Washington
+  url: "https://www.federalreserve.gov/newsevents/pressreleases/other20230720a.htm"
+alesina-summers:
+  type: Article
+  title: "Central Bank Independence and Macroeconomic Performance: Some Comparative Evidence"
+  author: ["Alesina, Alberto", "Summers, Lawrence H."]
+  language: en
+  date: 1993
+  page-range: 151–162
+  serial-number:
+    doi: "10.2307/2077833"
+  parent:
+    type: Periodical
+    title: Journal of Money, Credit and Banking
+    volume: 25
+    issue: 2

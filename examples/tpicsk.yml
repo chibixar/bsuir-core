@@ -1,0 +1,151 @@
+qt-classes:
+  type: web
+  title: Qt Documentation. All Classes
+  url:
+    value: https://doc.qt.io/qt-6/classes.html
+    date: 2026-10-22
+
+blanchette:
+  type: book
+  title: C++ GUI Programming with Qt 4
+  author: ["Blanchette, J.", "Summerfield, M."]
+  edition: 2nd ed
+  date: 2008
+  publisher:
+    name: Prentice Hall
+    location: Upper Saddle River
+  language: en
+
+qt-licensing:
+  type: web
+  title: Qt Documentation. Qt Licensing
+  url:
+    value: https://doc.qt.io/qt-6/licensing.html
+    date: 2026-10-22
+
+qt-platforms:
+  type: web
+  title: Qt Documentation. Supported Platforms
+  url:
+    value: https://doc.qt.io/qt-6/supported-platforms.html
+    date: 2026-10-22
+
+qt-modules:
+  type: web
+  title: Qt Documentation. All Modules
+  url:
+    value: https://doc.qt.io/qt-6/qtmodules.html
+    date: 2026-10-22
+
+shlee:
+  type: book
+  title: Qt 5.10. Профессиональное программирование на C++
+  author: Шлее, М.
+  date: 2018
+  publisher:
+    name: БХВ-Петербург
+    location: СПб.
+  page-total: 1072
+
+qt-metaobject:
+  type: web
+  title: Qt Documentation. The Meta-Object System
+  url:
+    value: https://doc.qt.io/qt-6/metaobjects.html
+    date: 2026-10-22
+
+qt-signals:
+  type: web
+  title: Qt Documentation. Signals & Slots
+  url:
+    value: https://doc.qt.io/qt-6/signalsandslots.html
+    date: 2026-10-22
+
+qt-objecttrees:
+  type: web
+  title: Qt Documentation. Object Trees & Ownership
+  url:
+    value: https://doc.qt.io/qt-6/objecttrees.html
+    date: 2026-10-22
+
+qt-cmake:
+  type: web
+  title: Qt Documentation. Build with CMake
+  url:
+    value: https://doc.qt.io/qt-6/cmake-manual.html
+    date: 2026-10-22
+
+qt-creator:
+  type: web
+  title: Qt Creator Documentation
+  url:
+    value: https://doc.qt.io/qtcreator/
+    date: 2026-10-22
+
+stroustrup:
+  type: book
+  title: Язык программирования C++. Специальное издание
+  author: Страуструп, Б.
+  date: 2005
+  publisher:
+    name: Бином
+    location: М.
+  page-total: 1104
+
+stroustrup-hopl:
+  type: web
+  title: "A History of C++: 1979–1991"
+  author: Stroustrup, B.
+  language: en
+  url:
+    value: https://www.stroustrup.com/hopl2.pdf
+    date: 2026-10-23
+
+tiobe:
+  type: web
+  title: TIOBE Index
+  url:
+    value: https://www.tiobe.com/tiobe-index/
+    date: 2026-10-22
+
+qt-install:
+  type: web
+  title: Qt Documentation. Get and Install Qt with Qt Online Installer
+  url:
+    value: https://doc.qt.io/qt-6/qt-online-installation.html
+    date: 2026-10-22
+
+qt-download:
+  type: web
+  title: Download Qt for Open Source Use
+  url:
+    value: https://www.qt.io/download-qt-installer-oss
+    date: 2026-10-22
+
+qt-designer:
+  type: web
+  title: Qt Documentation. Qt Widgets Designer Manual
+  url:
+    value: https://doc.qt.io/qt-6/qtdesigner-manual.html
+    date: 2026-10-22
+
+qt-uic:
+  type: web
+  title: Qt Documentation. User Interface Compiler (uic)
+  url:
+    value: https://doc.qt.io/qt-6/uic.html
+    date: 2026-10-22
+
+qt-resources:
+  type: web
+  title: Qt Documentation. The Qt Resource System
+  url:
+    value: https://doc.qt.io/qt-6/resources.html
+    date: 2026-10-22
+
+qt-qdoublespinbox:
+  type: web
+  title: Qt Documentation. QDoubleSpinBox Class
+  url:
+    value: https://doc.qt.io/qt-6/qdoublespinbox.html
+    date: 2026-10-22
