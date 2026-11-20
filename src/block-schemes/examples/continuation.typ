@@ -1,0 +1,11 @@
+#import "../lib.typ": *
+#set page(width: 105mm, height: 115mm, margin: 5mm)
+#let start = terminal(40mm, 10mm, [Начало])
+#let input = process(..relative-to(start, "bottom", gap: 8mm), [Вх.: x])
+#let outgoing = connector(..relative-to(input, "bottom", gap: 8mm, width: 10mm, height: 10mm), [А])
+#scheme(width: 90mm, height: 95mm, start, input, outgoing, link(start, input), link(input, outgoing))
+#pagebreak()
+#let incoming = connector(40mm, 10mm, [А])
+#let work = predefined(..relative-to(incoming, "bottom", gap: 8mm), [ф. process_x() \ Обработка x])
+#let finish = terminal(..relative-to(work, "bottom", gap: 8mm, height: 10mm), [Конец])
+#scheme(width: 90mm, height: 95mm, incoming, work, finish, link(incoming, work), link(work, finish))

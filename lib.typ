@@ -7,3 +7,8 @@
 #import "src/structure.typ": appendices, appendix, clause, subclause
 #import "src/figures.typ": table-note
 #import "src/parts.typ": abstract, insert-page, note, notes, where
+
+// Независимый модуль блок-схем; импортируется как отдельное пространство имен.
+#import "src/block-schemes/lib.typ" as block-schemes
+
+#import "src/drawing-sheet.typ": drawing-sheet
