@@ -4,8 +4,11 @@
 #let _left = 20mm
 #let _right = 5mm
 #let _top = 5mm
-#let _bottom = 10mm
+#let _bottom = 5mm
 #let _stamp-height = 55mm
+#let _stamp-width = 185mm
+#let _code-width = 70mm
+#let _code-height = 14mm
 #let _font = "GOST type A"
 
 #let _title-block(title, doc-code, author, reviewer, group, sheet, sheets) = {
@@ -45,9 +48,40 @@
 }
 
 #let _code-block(doc-code) = rotate(180deg, block(
-  width: 70mm, height: 14mm, stroke: _border,
+  width: _code-width, height: _code-height, stroke: _border,
   align(center + horizon, text(font: _font, size: 16pt, doc-code)),
 ))
+
+// Draw a grid inside the frame, leaving the two inscription areas clear.
+#let _draw-grid(width, height, step, stroke) = {
+  let (step-x, step-y) = step
+  let frame-right = width - _right
+  let frame-bottom = height - _bottom
+  let stamp-left = frame-right - _stamp-width
+  let stamp-top = frame-bottom - _stamp-height
+  let columns = int(calc.ceil((frame-right - _left) / step-x))
+  let rows = int(calc.ceil((frame-bottom - _top) / step-y))
+
+  assert(columns + rows <= 5000, message: "Слишком мелкий шаг сетки")
+
+  for i in range(1, columns) {
+    let x = _left + i * step-x
+    let y1 = if x <= _left + _code-width { _top + _code-height } else { _top }
+    let y2 = if x >= stamp-left { stamp-top } else { frame-bottom }
+    if y1 < y2 {
+      place(top + left, line(start: (x, y1), end: (x, y2), stroke: stroke))
+    }
+  }
+
+  for i in range(1, rows) {
+    let y = _top + i * step-y
+    let x1 = if y <= _top + _code-height { _left + _code-width } else { _left }
+    let x2 = if y >= stamp-top { stamp-left } else { frame-right }
+    if x1 < x2 {
+      place(top + left, line(start: (x1, y), end: (x2, y), stroke: stroke))
+    }
+  }
+}
 
 // Для листов A0–A4. Поля содержимого учитывают обе надписи.
 #let drawing-sheet(
@@ -60,15 +94,41 @@
   group: [],
   sheet: 1,
   sheets: 1,
+  grid: false,
+  grid-step: 10mm,
+  grid-stroke: 0.25mm,
   body,
 ) = {
   assert(paper in ("a0", "a1", "a2", "a3", "a4"), message: "Формат чертежа: a0–a4")
-  assert(sheet >= 1 and sheet <= sheets, message: "Номер листа вне диапазона")
+  assert(
+    paper != "a4" or not flipped,
+    message: "По СТП формат A4 располагают только вертикально",
+  )
+  assert(
+    type(sheet) == int and type(sheets) == int and sheet >= 1 and sheet <= sheets,
+    message: "Номера листа и комплекта должны быть целыми, 1 ≤ sheet ≤ sheets",
+  )
+  assert(type(grid) == bool, message: "grid должен быть true или false")
+  let step = if type(grid-step) == length { (grid-step, grid-step) } else { grid-step }
+  assert(
+    type(step) == array and step.len() == 2
+      and type(step.at(0)) == length and type(step.at(1)) == length
+      and step.at(0) > 0mm and step.at(1) > 0mm,
+    message: "grid-step: положительная длина или пара положительных длин",
+  )
+  assert(
+    type(grid-stroke) == length and grid-stroke > 0mm,
+    message: "grid-stroke: положительная толщина линии",
+  )
+
   let background = context {
     let (width, height) = if page.flipped {
       (page.height, page.width)
     } else {
       (page.width, page.height)
+    }
+    if grid {
+      _draw-grid(width, height, step, grid-stroke)
     }
     place(top + left, dx: _left, dy: _top, rect(
       width: width - _left - _right,
