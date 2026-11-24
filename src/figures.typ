@@ -72,9 +72,13 @@
   let fields = t.fields()
   let children = fields.remove("children")
   let ncols = _column-count(fields)
-  let start-page = it.location().page()
+  let table-id = it.location()
   let cont-text = if number == none { [Продолжение~таблицы] } else [Продолжение~таблицы~#number]
 
+  // Метка повторяется вместе с шапкой на каждой странице таблицы; надпись
+  // выводится у всех повторов, кроме первого. Номера страниц не сравниваются:
+  // если таблица начинается с новой страницы, место рисунка может оказаться
+  // на предыдущей, и сравнение страниц не сходится между проходами раскладки.
   let continuation = table.header(
     level: 1,
     table.cell(
@@ -82,11 +86,17 @@
       stroke: none,
       inset: 0pt,
       align: left,
-      context if here().page() != start-page {
-        set par(first-line-indent: 0pt, justify: false)
-        set text(size: cfg.text-size, hyphenate: false)
-        // Нулевая ширина — надпись не влияет на ширину граф.
-        block(inset: (bottom: leading-of(cfg)), box(width: 0pt, cont-text))
+      {
+        [#metadata(table-id)<bsuir-stp-table-cont>]
+        context {
+          let seen = query(selector(<bsuir-stp-table-cont>).before(here())).filter(m => m.value == table-id)
+          if seen.len() > 1 {
+            set par(first-line-indent: 0pt, justify: false)
+            set text(size: cfg.text-size, hyphenate: false)
+            // Нулевая ширина — надпись не влияет на ширину граф.
+            block(inset: (bottom: leading-of(cfg)), box(width: 0pt, cont-text))
+          }
+        }
       },
     ),
   )

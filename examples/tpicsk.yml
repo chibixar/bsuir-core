@@ -149,3 +149,45 @@ qt-qdoublespinbox:
   url:
     value: https://doc.qt.io/qt-6/qdoublespinbox.html
     date: 2026-10-22
+
+qt-creator-designer:
+  type: web
+  title: Qt Creator Documentation. Developing Widget Based Applications
+  url:
+    value: https://doc.qt.io/qtcreator/creator-using-qt-designer.html
+    date: 2026-11-19
+
+omg-uml:
+  type: web
+  title: OMG Unified Modeling Language (OMG UML). Version 2.5.1
+  url:
+    value: https://www.omg.org/spec/UML/2.5.1/
+    date: 2026-11-19
+
+cpp-preprocessor:
+  type: web
+  title: C++ Reference. Preprocessor
+  url:
+    value: https://en.cppreference.com/w/cpp/preprocessor
+    date: 2026-11-19
+
+cpp-ostringstream:
+  type: web
+  title: C++ Reference. std::basic_ostringstream
+  url:
+    value: https://en.cppreference.com/w/cpp/io/basic_ostringstream
+    date: 2026-11-19
+
+gost-19701:
+  type: web
+  title: ГОСТ 19.701-90 (ИСО 5807-85). Единая система программной документации. Схемы алгоритмов, программ, данных и систем. Обозначения условные и правила выполнения
+  url:
+    value: https://www.gostinfo.ru/catalog/Details/?id=4138296
+    date: 2026-11-19
+
+qt-qstring:
+  type: web
+  title: Qt Documentation. QString Class
+  url:
+    value: https://doc.qt.io/qt-6/qstring.html
+    date: 2026-11-19

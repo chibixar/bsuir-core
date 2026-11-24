@@ -151,18 +151,21 @@
   let el = it.element
   if el.func() != heading { return it }
   let loc = el.location()
+  let appendix = el.level == 1 and el.numbering != none and appendix-mode.at(loc)
   let prefix = if el.numbering == none {
     none
   } else {
     let num = numbering(el.numbering, ..counter(heading).at(loc))
-    if el.level == 1 and appendix-mode.at(loc) [Приложение #num (#_appendix-kind(el))] else { num }
+    if appendix [Приложение #num] else { num }
   }
   set par(first-line-indent: 0pt, justify: false)
   set text(hyphenate: false)
-  // Перенесенные строки выравниваются по началу текста заголовка.
+  // Перенесенные строки выравниваются по началу текста заголовка, у
+  // приложений — по началу слова «(обязательное)» (образец содержания СТП).
   link(loc, pad(left: (el.level - 1) * cfg.outline-indent, if prefix == none {
     it.inner()
   } else {
-    grid(columns: (auto, 1fr), column-gutter: 0.25em, prefix, it.inner())
+    let body = if appendix [(#_appendix-kind(el)) #it.inner()] else { it.inner() }
+    grid(columns: (auto, 1fr), column-gutter: 0.25em, prefix, body)
   }))
 }
