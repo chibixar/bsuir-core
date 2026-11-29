@@ -9,10 +9,10 @@
 #let _stamp-width = 185mm
 #let _code-width = 70mm
 #let _code-height = 14mm
-#let _font = "GOST type A"
+#let _font = "Arial"
 
-#let _title-block(title, doc-code, author, reviewer, group, sheet, sheets) = {
-  set text(font: _font, size: 11pt, hyphenate: false)
+#let _title-block(title, doc-code, author, reviewer, group, sheet, sheets, font) = {
+  set text(font: font, size: 11pt, hyphenate: false)
   set par(first-line-indent: 0pt, justify: false, leading: 0.25em)
   table(
     columns: (7mm, 10mm, 23mm, 15mm, 10mm, 70mm, 5mm, 5mm, 5mm, 5mm, 12mm, 18mm),
@@ -27,16 +27,16 @@
     ..range(6, 9).map(x => table.cell(x: x, y: 4, rowspan: 3)[]),
     table.cell(x: 9, y: 3, colspan: 2)[Масса],
     table.cell(x: 9, y: 4, colspan: 2, rowspan: 3)[],
-    table.cell(x: 11, y: 3)[Масштаб],
+    table.cell(x: 11, y: 3)[#text(size: 9pt)[Масштаб]],
     table.cell(x: 11, y: 4, rowspan: 3)[],
     table.cell(x: 6, y: 7, colspan: 4)[Лист #sheet],
     table.cell(x: 10, y: 7, colspan: 2)[Листов #sheets],
     table.cell(x: 6, y: 8, colspan: 6, rowspan: 3, text(size: 14pt, group)),
-    table.cell(x: 0, y: 4)[#text(size: 9pt)[Изм.]],
-    table.cell(x: 1, y: 4)[#text(size: 9pt)[Лист]],
-    table.cell(x: 2, y: 4)[#text(size: 9pt)[№ докум.]],
-    table.cell(x: 3, y: 4)[#text(size: 9pt)[Подпись]],
-    table.cell(x: 4, y: 4)[#text(size: 9pt)[Дата]],
+    table.cell(x: 0, y: 4)[#text(size: 8pt)[Изм.]],
+    table.cell(x: 1, y: 4)[#text(size: 8pt)[Лист]],
+    table.cell(x: 2, y: 4)[#text(size: 8pt)[№ докум.]],
+    table.cell(x: 3, y: 4)[#text(size: 8pt)[Подпись]],
+    table.cell(x: 4, y: 4)[#text(size: 8pt)[Дата]],
     table.cell(x: 0, y: 5, colspan: 2)[Разраб.],
     table.cell(x: 0, y: 6, colspan: 2)[Пров.],
     table.cell(x: 2, y: 5, author),
@@ -47,9 +47,9 @@
   )
 }
 
-#let _code-block(doc-code) = rotate(180deg, block(
+#let _code-block(doc-code, font) = rotate(180deg, block(
   width: _code-width, height: _code-height, stroke: _border,
-  align(center + horizon, text(font: _font, size: 16pt, doc-code)),
+  align(center + horizon, text(font: font, size: 16pt, doc-code)),
 ))
 
 // Draw a grid inside the frame, leaving the two inscription areas clear.
@@ -83,6 +83,68 @@
   }
 }
 
+// Zone axes follow СТП 3.17.3, figure 3.45; they do not draw lines across the field.
+#let _draw-zones(width, height, step, stroke, font, label-size) = {
+  let (column-width, row-height) = step
+  let x0 = _left + 10mm
+  let y0 = _top + 25mm
+  let right-limit = width - _right - 13mm
+  let bottom-limit = height - _bottom - _stamp-height - 5mm
+  let raw-columns = int(calc.ceil((right-limit - x0) / column-width))
+  let raw-rows = int(calc.ceil((bottom-limit - y0) / row-height))
+  let column-remainder = right-limit - x0 - (raw-columns - 1) * column-width
+  let row-remainder = bottom-limit - y0 - (raw-rows - 1) * row-height
+  // Omit tiny partial zones to keep their labels legible. The content margin
+  // reserves the same 5 mm, so the body still stays inside the marked field.
+  let right = if raw-columns > 1 and column-remainder < 5mm {
+    x0 + (raw-columns - 1) * column-width
+  } else { right-limit }
+  let bottom = if raw-rows > 1 and row-remainder < 5mm {
+    y0 + (raw-rows - 1) * row-height
+  } else { bottom-limit }
+  let columns = int(calc.ceil((right - x0) / column-width))
+  let rows = int(calc.ceil((bottom - y0) / row-height))
+  let letters = ("A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M", "N", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z")
+  assert(columns <= 99, message: "Слишком много колонок зон: выберите больший шаг")
+  assert(rows <= letters.len(), message: "Слишком много рядов зон: выберите больший шаг")
+
+  let mark-label(x, y, w, h, body) = place(
+    top + left, dx: x, dy: y,
+    box(width: w, height: h, align(center + horizon, text(font: font, size: label-size, body))),
+  )
+  let mark-line(a, b) = place(top + left, line(start: a, end: b, stroke: stroke))
+
+  mark-line((x0, y0), (right, y0))
+  mark-line((x0, y0), (x0, bottom))
+  mark-line((right, y0), (right, bottom))
+
+  for i in range(columns) {
+    let x = x0 + i * column-width
+    let end = calc.min(x + column-width, right)
+    let number = if i + 1 < 10 { "0" + str(i + 1) } else { str(i + 1) }
+    mark-line((x, y0 - 1mm), (x, y0 + 1mm))
+    mark-label(x, y0 - 7mm, end - x, 5mm, number)
+  }
+  mark-line((right, y0 - 1mm), (right, y0 + 1mm))
+
+  for i in range(rows) {
+    let y = y0 + i * row-height
+    let label = letters.at(i)
+    mark-line((x0 - 1mm, y), (x0 + 1mm, y))
+    mark-label(x0 - 7mm, y - 2.5mm, 5mm, 5mm, label)
+    mark-label(right + 1mm, y - 2.5mm, 4mm, 5mm, label)
+    for j in range(4) {
+      let sub-y = y + row-height * j / 4
+      if sub-y < bottom {
+        mark-line((right - 1mm, sub-y), (right + 1mm, sub-y))
+        mark-label(right + 5mm, sub-y - 2.5mm, 4mm, 5mm, str(j))
+      }
+    }
+  }
+  mark-line((x0 - 1mm, bottom), (x0 + 1mm, bottom))
+  mark-line((right - 1mm, bottom), (right + 1mm, bottom))
+}
+
 // Для листов A0–A4. Поля содержимого учитывают обе надписи.
 #let drawing-sheet(
   paper: "a4",
@@ -95,8 +157,10 @@
   sheet: 1,
   sheets: 1,
   grid: false,
-  grid-step: 10mm,
-  grid-stroke: 0.25mm,
+  grid-step: auto,
+  grid-stroke: auto,
+  font: _font,
+  grid-label-size: 11pt,
   body,
 ) = {
   assert(paper in ("a0", "a1", "a2", "a3", "a4"), message: "Формат чертежа: a0–a4")
@@ -108,17 +172,30 @@
     type(sheet) == int and type(sheets) == int and sheet >= 1 and sheet <= sheets,
     message: "Номера листа и комплекта должны быть целыми, 1 ≤ sheet ≤ sheets",
   )
-  assert(type(grid) == bool, message: "grid должен быть true или false")
-  let step = if type(grid-step) == length { (grid-step, grid-step) } else { grid-step }
+  assert(grid in (false, true, "square"), message: "grid: false, true или \"square\"")
+  let effective-step = if grid-step == auto {
+    if grid == "square" { 10mm } else { 50mm }
+  } else { grid-step }
+  let step = if type(effective-step) == length {
+    (effective-step, effective-step)
+  } else { effective-step }
   assert(
     type(step) == array and step.len() == 2
       and type(step.at(0)) == length and type(step.at(1)) == length
       and step.at(0) > 0mm and step.at(1) > 0mm,
     message: "grid-step: положительная длина или пара положительных длин",
   )
+  let effective-stroke = if grid-stroke == auto {
+    if grid == true { _thin } else { 0.25mm }
+  } else { grid-stroke }
   assert(
-    type(grid-stroke) == length and grid-stroke > 0mm,
-    message: "grid-stroke: положительная толщина линии",
+    type(effective-stroke) == length and effective-stroke > 0mm,
+    message: "grid-stroke: auto или положительная толщина линии",
+  )
+  assert(type(font) == str and font.len() > 0, message: "font: название шрифта")
+  assert(
+    type(grid-label-size) == length and grid-label-size > 0pt,
+    message: "grid-label-size: положительный размер шрифта",
   )
 
   let background = context {
@@ -127,21 +204,29 @@
     } else {
       (page.width, page.height)
     }
-    if grid {
-      _draw-grid(width, height, step, grid-stroke)
+    if grid == true {
+      _draw-zones(width, height, step, effective-stroke, font, grid-label-size)
+    } else if grid == "square" {
+      _draw-grid(width, height, step, effective-stroke)
     }
     place(top + left, dx: _left, dy: _top, rect(
       width: width - _left - _right,
       height: height - _top - _bottom,
       stroke: _border,
     ))
-    place(top + left, dx: _left, dy: _top, _code-block(doc-code))
+    place(top + left, dx: _left, dy: _top, _code-block(doc-code, font))
     place(bottom + right, dx: -_right, dy: -_bottom,
-      _title-block(title, doc-code, author, reviewer, group, sheet, sheets))
+      _title-block(title, doc-code, author, reviewer, group, sheet, sheets, font))
   }
   set page(
     paper: paper, flipped: flipped,
-    margin: (left: _left + 5mm, right: _right + 5mm, top: _top + 20mm, bottom: _bottom + _stamp-height + 5mm),
+    margin: if grid == true {
+      (left: _left + 15mm, right: _right + 18mm, top: _top + 30mm,
+       bottom: _bottom + _stamp-height + 10mm)
+    } else {
+      (left: _left + 5mm, right: _right + 5mm, top: _top + 20mm,
+       bottom: _bottom + _stamp-height + 5mm)
+    },
     background: background,
     header: none, footer: none, numbering: none,
   )
