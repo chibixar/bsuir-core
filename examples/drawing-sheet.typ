@@ -1,10 +1,11 @@
 #import "../lib.typ": drawing-sheet
 
-// A4: the default square grid. The contents are intentionally short so that
+// A4: zone markings sized for the drawing symbols. The contents are intentionally short so that
 // the frame, inscriptions, and grid remain easy to inspect.
 #drawing-sheet(
   paper: "a4",
   grid: true,
+  grid-step: (40mm, 45mm),
   title: [Схема алгоритма],
   doc-code: [ГУИР.000 ПД1],
   author: [Иванов],
@@ -18,13 +19,13 @@
 
 #pagebreak()
 
-// A3: separate horizontal and vertical spacing and thinner grid lines.
+// A3: independently sized zones and an optional GOST font.
 #drawing-sheet(
   paper: "a3",
   flipped: true,
   grid: true,
-  grid-step: (20mm, 10mm),
-  grid-stroke: 0.15mm,
+  grid-step: (40mm, 30mm),
+  font: "GOST type A",
   title: [Схема алгоритма],
   doc-code: [ГУИР.000 ПД1],
   author: [Иванов],
