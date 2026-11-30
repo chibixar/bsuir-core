@@ -14,6 +14,23 @@
   supervisor: "Хмыль А.А.",
 )
 
+
+// Размер схем: scale() в typst не меняет занимаемое место, поэтому вокруг уменьшенной
+// схемы остаётся пустое поле. tight() обрезает блок по высоте видимой части
+// (так же, как параметры above/minus у lab-figure в лабораторных работах).
+#let fig-scale = 56%
+#let lf(s: fig-scale, ..args) = {
+  let body = args.pos().at(0)
+  lab-figure(
+    context {
+      let h = measure(body).height
+      block(width: 100%, height: s * h, align(center + horizon, body))
+    },
+    above: 0em,
+    ..args.named(),
+  )
+}
+
 // Комплексная арифметика из пакета (значения хранятся в полярной или прямоугольной форме)
 #let cm = complex-math
 #let rect = cm.rect
@@ -120,7 +137,7 @@
 
 // Основная схема; режим: "full" — исходная, "xx" — холостой ход ветви 7,
 // "zg" — схема для входного сопротивления (ЭДС закорочена, источник тока разорван)
-#let main-circuit(mode: "full") = circuit-better(scale-factor: 75%, {
+#let main-circuit(mode: "full") = circuit-better(scale-factor: fig-scale, {
   import zap: *
   let full = mode == "full"
   let show-j = mode != "zg"
@@ -167,9 +184,8 @@
   }
 })
 
-#lab-figure(
+#lf(
   caption: [Исходная схема электрической цепи],
-  above: -1em,
   main-circuit(mode: "full"),
 ) <src-circuit>
 
@@ -199,10 +215,9 @@ $ dot(E)_561 = #both(E-B) " В". $
 
 Получена схема с двумя узлами 1 и 2 (рисунок @two-node).
 
-#lab-figure(
+#lf(
   caption: [Преобразованная схема с двумя узлами],
-  above: -1em,
-  circuit-better(scale-factor: 75%, {
+  circuit-better(scale-factor: fig-scale, {
     import zap: *
 
     node-better("1", (8, 8), label: (content: "1", anchor: "top"), visible: true)
@@ -268,9 +283,8 @@ $ Q_"ист" = #n(rc(S-src).im) " вар" = Q_"пр" = #n(rc(S-load).im) " ва�
 $ dot(I)_7 = (dot(U)_"хх" + dot(E)_7) / (dot(Z)_г + dot(Z)_7), $
 где $dot(U)_"хх"$ — напряжение холостого хода между узлами 1 и 2 при отключённой ветви 7, $dot(Z)_г$ — входное сопротивление пассивной цепи относительно этих узлов, в ветви 7 источника ЭДС нет ($dot(E)_7 = 0$). Источник тока $dot(J)_1$ подключён параллельно ветви 1 и поэтому остаётся в схеме (рисунок @xx-circuit).
 
-#lab-figure(
+#lf(
   caption: [Схема для определения напряжения холостого хода],
-  above: -1em,
   main-circuit(mode: "xx"),
 ) <xx-circuit>
 
@@ -280,9 +294,8 @@ $ dot(U)_"хх" = #both(Uxx) " В". $
 
 Для определения $dot(Z)_г$ источник ЭДС закорачиваем, источник тока разрываем (рисунок @zg-circuit).
 
-#lab-figure(
+#lf(
   caption: [Схема для определения входного сопротивления],
-  above: -1em,
   main-circuit(mode: "zg"),
 ) <zg-circuit>
 
@@ -322,10 +335,10 @@ $ dot(V)_6 = dot(V)_4 - dot(Z)_3 dot(I)_3 = #both(V6) " В". $
 #let i561 = sc(I5, 0.125)
 #let i1 = sc(I1, 0.125)
 
-#lab-figure(
+#lf(
+  s: 70%,
   caption: [Топографическая диаграмма напряжений],
-  above: -1em,
-  scale(80%, vector-diagram(
+  scale(70%, vector-diagram(
     voltages: (
       (start: p2, end: p5, label: $dot(U)_52$, anchor: "south"),
       (start: p5, end: p3, label: $dot(U)_35$, anchor: "south"),
@@ -341,10 +354,10 @@ $ dot(V)_6 = dot(V)_4 - dot(Z)_3 dot(I)_3 = #both(V6) " В". $
   )),
 ) <topo-diagram>
 
-#lab-figure(
+#lf(
+  s: 70%,
   caption: [Векторная диаграмма токов],
-  above: -1em,
-  scale(80%, vector-diagram(
+  scale(70%, vector-diagram(
     currents: (
       (start: (0, 0), end: i234, label: $dot(I)_234$, anchor: "north-west"),
       (start: i234, end: i561, label: $dot(I)_7$, anchor: "north"),

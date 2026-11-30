@@ -14,6 +14,23 @@
   supervisor: "Хмыль А.А.",
 )
 
+
+// Размер схем: scale() в typst не меняет занимаемое место, поэтому вокруг уменьшенной
+// схемы остаётся пустое поле. tight() обрезает блок по высоте видимой части
+// (так же, как параметры above/minus у lab-figure в лабораторных работах).
+#let fig-scale = 56%
+#let lf(s: fig-scale, ..args) = {
+  let body = args.pos().at(0)
+  lab-figure(
+    context {
+      let h = measure(body).height
+      block(width: 100%, height: s * h, align(center + horizon, body))
+    },
+    above: 0em,
+    ..args.named(),
+  )
+}
+
 // Результат расчета с заданным числом знаков после запятой
 #let n(x, d: 3) = _fmt(x, digits: d)
 
@@ -104,7 +121,7 @@
 
 // Основная схема; режим: "full" — исходная, "xx" — холостой ход ветви 6,
 // "rg" — схема для эквивалентного сопротивления (ЭДС закорочены, источники тока разорваны)
-#let main-circuit(mode: "full") = circuit-better(scale-factor: 75%, {
+#let main-circuit(mode: "full") = circuit-better(scale-factor: fig-scale, {
   import zap: *
   let full = mode == "full"
   let show-j = mode != "rg"
@@ -172,9 +189,8 @@
   resistor-better("R7", "3", "5", label: (content: $R_7$, anchor: "right"), arrow-label: if full { $I_7$ } else { none }, arrow-side: "left", arrow-dir: "forward")
 })
 
-#lab-figure(
+#lf(
   caption: [Исходная схема электрической цепи],
-  above: -1em,
   main-circuit(mode: "full"),
 ) <src-circuit>
 
@@ -192,10 +208,9 @@ $ E_234 = E_2 = #E-A " В". $
 
 Получена схема с двумя узлами 3 и 5 (рисунок @two-node).
 
-#lab-figure(
+#lf(
   caption: [Преобразованная схема с двумя узлами],
-  above: -1em,
-  circuit-better(scale-factor: 75%, {
+  circuit-better(scale-factor: fig-scale, {
     import zap: *
 
     node-better("3", (8, 8), label: (content: "3", anchor: "top"), visible: true)
@@ -274,9 +289,8 @@ $ I_6 = (U_"хх" + E_6) / (R_г + R_6), $
 
 Схема для определения напряжения холостого хода показана на рисунке @xx-circuit.
 
-#lab-figure(
+#lf(
   caption: [Схема для определения напряжения холостого хода],
-  above: -1em,
   main-circuit(mode: "xx"),
 ) <xx-circuit>
 
@@ -296,9 +310,8 @@ $ U_"хх" = #(-U54-xx) - #n(U35-xx) - #U13-xx = #n(Uxx) " В". $
 
 Для определения $R_г$ источники ЭДС заменяем короткозамкнутыми участками, а ветви с источниками тока разрываем (рисунок @rg-circuit).
 
-#lab-figure(
+#lf(
   caption: [Схема для определения эквивалентного сопротивления],
-  above: -1em,
   main-circuit(mode: "rg"),
 ) <rg-circuit>
 
