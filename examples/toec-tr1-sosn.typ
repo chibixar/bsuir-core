@@ -18,6 +18,7 @@
 // Размер схем: scale() в typst не меняет занимаемое место, поэтому вокруг уменьшенной
 // схемы остаётся пустое поле. tight() обрезает блок по высоте видимой части
 // (так же, как параметры above/minus у lab-figure в лабораторных работах).
+#let two-scale = 44%
 #let fig-scale = 56%
 #let lf(s: fig-scale, ..args) = {
   let body = args.pos().at(0)
@@ -102,8 +103,7 @@
 #figure(
   caption: [Исходные данные варианта 562201-25],
   table(
-    columns: (auto,) * 5,
-    align: center + horizon,
+    columns: (auto, auto, 1fr, 1fr, 1fr),
     table.header(
       table.cell(rowspan: 2)[Номер ветви],
       table.cell(rowspan: 2)[Начало–конец],
@@ -209,8 +209,9 @@ $ E_234 = E_2 = #E-A " В". $
 Получена схема с двумя узлами 3 и 5 (рисунок @two-node).
 
 #lf(
+  s: two-scale,
   caption: [Преобразованная схема с двумя узлами],
-  circuit-better(scale-factor: fig-scale, {
+  circuit-better(scale-factor: two-scale, {
     import zap: *
 
     node-better("3", (8, 8), label: (content: "3", anchor: "top"), visible: true)
@@ -329,8 +330,8 @@ $ I_6 = (U_"хх" + E_6) / (R_г + R_6) = (#n(Uxx) + #E6) / (#n(Rg, d: 1) + #R6)
 #figure(
   caption: [Результаты расчета варианта 562201-25],
   table(
-    columns: (auto, auto, auto, auto),
-    align: center + horizon,
+    columns: (1fr,) * 4,
+    align: (x, y) => (if x in (0, 2) { left } else { center }) + horizon,
     table.header([Величина], [Значение], [Величина], [Значение]),
     [$I_1$, А], n(I1), [$I_7$, А], n(I7),
     [$I_2$, А], n(I2), [$U_12$, В], n(U12, d: 2),

@@ -18,7 +18,8 @@
 // Размер схем: scale() в typst не меняет занимаемое место, поэтому вокруг уменьшенной
 // схемы остаётся пустое поле. tight() обрезает блок по высоте видимой части
 // (так же, как параметры above/minus у lab-figure в лабораторных работах).
-#let fig-scale = 54%
+#let two-scale = 44%
+#let fig-scale = 46%
 #let lf(s: fig-scale, ..args) = {
   let body = args.pos().at(0)
   lab-figure(
@@ -118,8 +119,7 @@
 #figure(
   caption: [Исходные данные варианта 562101-25],
   table(
-    columns: (auto,) * 9,
-    align: center + horizon,
+    columns: (auto, auto, ..(1fr,) * 7),
     table.header(
       table.cell(rowspan: 2)[Номер ветви],
       table.cell(rowspan: 2)[Начало–конец],
@@ -214,8 +214,9 @@ $ dot(Z)_234 = dot(Z)_2 + dot(Z)_3 + dot(Z)_4 = #rec(Z2, d: 0) + (#rec(Z3, d: 0)
 Получена схема с двумя узлами 2 и 5 (рисунок @two-node). ЭДС $dot(E)_06$ действует в ветви 516 по направлению $5 -> 2$, ЭДС $dot(E)_7$ — в ветви 7 по направлению $2 -> 5$.
 
 #lf(
+  s: two-scale,
   caption: [Преобразованная схема с двумя узлами],
-  circuit-better(scale-factor: fig-scale, {
+  circuit-better(scale-factor: two-scale, {
     import zap: *
 
     node-better("2", (8, 8), label: (content: "2", anchor: "top"), visible: true)
@@ -380,8 +381,7 @@ $ dot(V)_3 = dot(V)_1 - dot(Z)_3 dot(I)_3 = #both(V3) " В". $
 #figure(
   caption: [Результаты расчета варианта 562101-25],
   table(
-    columns: (auto, auto, auto, auto),
-    align: center + horizon,
+    columns: (auto, 1fr, 1fr, auto),
     table.header([Величина], [Показательная форма], [Алгебраическая форма], [Единица]),
     ..(
       ([$dot(I)_1$], I1, [А]),
