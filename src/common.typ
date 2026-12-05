@@ -2,6 +2,8 @@
 
 // Параметры оформления по СТП 01-2024, п. 2.1.1 и приложение Л.
 #let defaults = (
+  // Язык документа: "ru" или "be" (словарь строк — в `i18n.typ`).
+  lang: "ru",
   // Шрифт основного текста: Times New Roman 14 пт.
   font: "Times New Roman",
   math-font: ("STIX Two Math", "New Computer Modern Math"),

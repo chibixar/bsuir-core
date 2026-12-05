@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="never" default-locale="be-BY">
+  <info>
+    <title>СТП 01-2024 БДУІР (ГОСТ 7.1-2003, нумарацыя ў парадку цытавання), беларуская мова</title>
+    <id>bsuir-stp-01-2024-be</id>
+    <category citation-format="numeric"/>
+    <summary>Спіс выкарыстаных крыніц паводле СТП 01-2024 БДУІР, п. 2.8</summary>
+    <updated>2026-09-28T00:00:00+00:00</updated>
+    <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>
+  </info>
+  <locale xml:lang="be">
+    <terms>
+      <!-- У загалоўку запісу застаецца толькі першы аўтар без «і інш.» -->
+      <term name="et-al"></term>
+      <term name="and others">[і інш.]</term>
+      <term name="editor" form="verb-short">пад рэд.</term>
+    </terms>
+  </locale>
+
+  <!-- Заголовок записи: «Гук, М.» — только первый автор -->
+  <macro name="heading">
+    <names variable="author">
+      <name name-as-sort-order="all" sort-separator=", " initialize-with=". " et-al-min="2" et-al-use-first="1"/>
+    </names>
+  </macro>
+
+  <!-- Сведения об ответственности: «/ М. О. Кузелин, Д. А. Кнышев ; пад рэд. ...» -->
+  <macro name="responsibility">
+    <group delimiter=" ; ">
+      <names variable="author">
+        <name initialize-with=". " delimiter=", " et-al-min="4" et-al-use-first="1" delimiter-precedes-et-al="never"/>
+        <et-al term="and others"/>
+      </names>
+      <names variable="contributor">
+        <name initialize-with=". " delimiter=", " et-al-min="4" et-al-use-first="1" delimiter-precedes-et-al="never"/>
+        <et-al term="and others"/>
+      </names>
+      <text variable="authority"/>
+      <names variable="compiler" prefix="склад. ">
+        <name initialize-with=". " delimiter=", "/>
+      </names>
+      <names variable="translator">
+        <label form="verb-short" suffix=" "/>
+        <name initialize-with=". " delimiter=", "/>
+      </names>
+    </group>
+  </macro>
+
+  <macro name="editors">
+    <names variable="editor">
+      <label form="verb-short" suffix=" "/>
+      <name initialize-with=". " delimiter=", "/>
+    </names>
+  </macro>
+
+  <macro name="e-resource">
+    <choose>
+      <if variable="URL">
+        <text value="[Электронны рэсурс]"/>
+      </if>
+    </choose>
+  </macro>
+
+  <!-- «Заглавие [Электронный ресурс] : справ. пособие. В 2 т.» -->
+  <macro name="title-proper">
+    <group delimiter=". ">
+      <group delimiter=" : ">
+        <group delimiter=" ">
+          <text variable="title"/>
+          <text macro="e-resource"/>
+        </group>
+        <text variable="genre"/>
+      </group>
+      <choose>
+        <!-- точку после «т.» ставим сами, только если дальше идет « / ...»,
+             иначе ее добавит разделитель «. – » -->
+        <if variable="author contributor editor compiler translator authority" match="any">
+          <text variable="number-of-volumes" prefix="У&#160;" suffix="&#160;т."/>
+        </if>
+        <else>
+          <text variable="number-of-volumes" prefix="У&#160;" suffix="&#160;т"/>
+        </else>
+      </choose>
+    </group>
+  </macro>
+
+  <macro name="title-area">
+    <group delimiter=" / ">
+      <text macro="title-proper"/>
+      <group delimiter=" ; ">
+        <text macro="responsibility"/>
+        <text macro="editors"/>
+      </group>
+    </group>
+  </macro>
+
+  <macro name="edition">
+    <choose>
+      <if is-numeric="edition">
+        <text variable="edition" suffix="-е выд"/>
+      </if>
+      <else>
+        <text variable="edition"/>
+      </else>
+    </choose>
+  </macro>
+
+  <!-- «М. : Радио и связь, 1988» -->
+  <macro name="publication">
+    <group delimiter=", ">
+      <group delimiter=" : ">
+        <text variable="publisher-place"/>
+        <text variable="publisher"/>
+      </group>
+      <date variable="issued">
+        <date-part name="year"/>
+      </date>
+    </group>
+  </macro>
+
+  <macro name="access">
+    <group delimiter=". – ">
+      <text variable="URL" prefix="Рэжым доступу : "/>
+      <date variable="accessed" prefix="Дата доступу : ">
+        <date-part name="day" form="numeric-leading-zeros" suffix="."/>
+        <date-part name="month" form="numeric-leading-zeros" suffix="."/>
+        <date-part name="year"/>
+      </date>
+    </group>
+  </macro>
+
+  <!-- Книга, электронный ресурс и прочие самостоятельные издания -->
+  <macro name="monograph">
+    <group delimiter=". – ">
+      <group delimiter=" ">
+        <text macro="heading"/>
+        <text macro="title-area"/>
+      </group>
+      <text macro="edition"/>
+      <text macro="publication"/>
+      <text variable="volume" prefix="Т.&#160;"/>
+      <text variable="number-of-pages" suffix="&#160;с"/>
+      <text variable="collection-title" prefix="(" suffix=")"/>
+      <text variable="note"/>
+      <text macro="access"/>
+    </group>
+  </macro>
+
+  <!-- Составная часть документа: статья в журнале, сборнике и т. п. -->
+  <macro name="analytic">
+    <group delimiter=" // ">
+      <group delimiter=" ">
+        <text macro="heading"/>
+        <group delimiter=" / ">
+          <group delimiter=" ">
+            <text variable="title"/>
+            <text macro="e-resource"/>
+          </group>
+          <text macro="responsibility"/>
+        </group>
+      </group>
+      <group delimiter=". – ">
+        <group delimiter=" / ">
+          <group delimiter=" : ">
+            <text variable="container-title"/>
+            <text variable="genre"/>
+          </group>
+          <text macro="editors"/>
+        </group>
+        <text macro="edition"/>
+        <text macro="publication"/>
+        <text variable="volume" prefix="Т.&#160;"/>
+        <text variable="issue" prefix="№&#160;"/>
+        <text variable="page" prefix="С.&#160;"/>
+        <text variable="note"/>
+        <text macro="access"/>
+      </group>
+    </group>
+  </macro>
+
+  <citation collapse="citation-number" after-collapse-delimiter=", ">
+    <sort>
+      <key variable="citation-number"/>
+    </sort>
+    <layout prefix="[" suffix="]" delimiter=", ">
+      <group delimiter=", ">
+        <text variable="citation-number"/>
+        <group delimiter=" ">
+          <label variable="locator" form="short"/>
+          <text variable="locator"/>
+        </group>
+      </group>
+    </layout>
+  </citation>
+
+  <bibliography>
+    <layout suffix=".">
+      <text variable="citation-number" prefix="[" suffix="] "/>
+      <choose>
+        <if variable="container-title">
+          <text macro="analytic"/>
+        </if>
+        <else>
+          <text macro="monograph"/>
+        </else>
+      </choose>
+    </layout>
+  </bibliography>
+</style>

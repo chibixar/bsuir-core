@@ -6,8 +6,12 @@
 #import "lists.typ": render-list, render-terms
 #import "figures.typ": render-code-figure, render-image-figure, render-table-figure
 #import "structure.typ": render-heading, render-outline-entry, structural-selector
+#import "i18n.typ": languages, tr-in
 
-#let _csl = read("stp-2024.csl", encoding: none)
+#let _csl = (
+  ru: read("stp-2024.csl", encoding: none),
+  be: read("stp-2024-be.csl", encoding: none),
+)
 
 #let _page-footer(cfg) = context {
   let p = here().page()
@@ -26,6 +30,8 @@
   assert(args.pos().len() == 0, message: "stp принимает только именованные параметры")
   let cfg = defaults + args.named()
   assert(cfg.numbering in ("section", "global"), message: "numbering: \"section\" или \"global\"")
+  assert(cfg.lang in languages, message: "lang: " + languages.map(l => "\"" + l + "\"").join(" или "))
+  let t(key) = tr-in(cfg.lang, key)
 
   let leading = leading-of(cfg)
   let blank = blank-of(cfg)
@@ -45,7 +51,7 @@
   set text(
     font: cfg.font,
     size: cfg.text-size,
-    lang: "ru",
+    lang: cfg.lang,
     region: "by",
     hyphenate: true,
     // Знаки переноса и пунктуации не выступают за правое поле.
@@ -70,7 +76,7 @@
   show heading: it => context render-heading(it, cfg)
 
   // Содержание
-  set outline(title: [Содержание], depth: cfg.outline-depth)
+  set outline(title: [#t("contents")], depth: cfg.outline-depth)
   show outline.entry: it => render-outline-entry(it, cfg)
   show outline: it => {
     it
@@ -87,9 +93,9 @@
   // Рисунки, таблицы, листинги
   set figure(numbering: figure-numbering, gap: 0pt)
   set figure.caption(separator: [ – ])
-  show figure.where(kind: image): set figure(supplement: [Рисунок])
-  show figure.where(kind: table): set figure(supplement: [Таблица])
-  show figure.where(kind: raw): set figure(supplement: [Листинг])
+  show figure.where(kind: image): set figure(supplement: [#t("figure")])
+  show figure.where(kind: table): set figure(supplement: [#t("table")])
+  show figure.where(kind: raw): set figure(supplement: [#t("listing")])
   show figure.where(kind: image): it => context render-image-figure(it, cfg)
   show figure.where(kind: table): it => context render-table-figure(it, cfg)
   show figure.where(kind: raw): it => context render-code-figure(it, cfg)
@@ -166,7 +172,7 @@
   }
 
   // Список использованных источников (п. 2.8).
-  set bibliography(title: [Список использованных источников], style: _csl)
+  set bibliography(title: [#t("references")], style: _csl.at(cfg.lang))
   show bibliography: set par(first-line-indent: (amount: cfg.indent, all: true), justify: true)
   show bibliography: it => {
     // Номер источника «[1]» — с абзацного отступа.
