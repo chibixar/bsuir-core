@@ -1,6 +1,7 @@
 // Реферат, расшифровка формул, примечания и прочие вспомогательные элементы.
 
 #import "common.typ": appendix-mode, blank-of, config, ends-with-punct, leading-of, no-page-number
+#import "i18n.typ": tr, tr-in
 
 /// Реферат (п. 1.2.8, ГОСТ 7.9-95). Страница не нумеруется.
 ///
@@ -13,13 +14,14 @@
 ///   )[Текст реферата...]
 ///
 /// Заголовочная часть собирается автоматически, число страниц
-/// пояснительной записки подсчитывается при компиляции.
+/// пояснительной записки подсчитывается при компиляции. Параметры `work`, `city`,
+/// `publisher`, `title` по умолчанию (`auto`) берутся из словаря языка документа.
 #let abstract(
   topic: none,
-  work: "дипломный проект",
+  work: auto,
   author: none,
-  city: "Минск",
-  publisher: "БГУИР",
+  city: auto,
+  publisher: auto,
   year: auto,
   pages: auto,
   // Число листов графического материала формата А1.
@@ -27,18 +29,24 @@
   // Сведения об объеме по ГОСТ 7.9: «... с., ... рис., ... табл., ... источн., ... прил.»
   stats: false,
   keywords: (),
-  title: [Реферат],
+  title: auto,
   body,
 ) = {
+  let title = if title == auto { context tr("abstract") } else { title }
   heading(level: 1, numbering: none, outlined: false, title)
   no-page-number()
   context {
+    let l = config.get().lang
+    let work = if work == auto { tr-in(l, "abstract-work") } else { work }
+    let city = if city == auto { tr-in(l, "abstract-city") } else { city }
+    let publisher = if publisher == auto { tr-in(l, "abstract-publisher") } else { publisher }
     let year = if year == auto { datetime.today().year() } else { year }
     let pages = if pages == auto { counter(page).final().first() } else { pages }
+    let w(key) = tr-in(l, key)
     if topic != none {
       let resp = if author != none [ \/ #author]
-      let posters-part = if posters != none [, чертежей (плакатов) – #posters л. формата А4]
-      par[#upper(topic) : #work#resp. – #city : #publisher, #year. – п.~з. – #pages~с.#posters-part.]
+      let posters-part = if posters != none [, #w("abstract-posters") – #posters #w("abstract-sheets-a4")]
+      par[#upper(topic) : #work#resp. – #city : #publisher, #year. – #w("abstract-explanatory") – #pages~#w("abstract-pages")#posters-part.]
     }
     if stats {
       let figures = query(figure.where(kind: image)).len()
@@ -47,12 +55,12 @@
       let apps = query(heading.where(level: 1))
         .filter(h => h.numbering != none and appendix-mode.at(h.location()))
         .len()
-      let parts = ([#pages~с.],)
-      if figures > 0 { parts.push([#figures~рис.]) }
-      if tables > 0 { parts.push([#tables~табл.]) }
-      if sources > 0 { parts.push([#sources~источн.]) }
-      if apps > 0 { parts.push([#apps~прил.]) }
-      par[Пояснительная записка #parts.join[, ]]
+      let parts = ([#pages~#w("abstract-pages")],)
+      if figures > 0 { parts.push([#figures~#w("abstract-figures")]) }
+      if tables > 0 { parts.push([#tables~#w("abstract-tables")]) }
+      if sources > 0 { parts.push([#sources~#w("abstract-sources")]) }
+      if apps > 0 { parts.push([#apps~#w("abstract-appendices")]) }
+      par[#w("explanatory-note") #parts.join[, ]]
     }
     if keywords.len() > 0 {
       par(upper(keywords.join(", ")))
@@ -68,8 +76,9 @@
 /// Знаки «;» между расшифровками и «.» в конце ставятся автоматически,
 /// если расшифровка не заканчивается знаком препинания (`punct: false`
 /// отключает это).
-#let where(intro: [где], punct: true, ..pairs) = context {
+#let where(intro: auto, punct: true, ..pairs) = context {
   let cfg = config.get()
+  let intro = if intro == auto { tr-in(cfg.lang, "where") } else { intro }
   let items = pairs.pos().chunks(2)
   assert(items.all(p => p.len() == 2), message: "where: нужны пары (символ, расшифровка)")
   let cells = ()
@@ -93,13 +102,13 @@
 }
 
 /// Примечание (п. 2.9.3): «Примечание – Текст».
-#let note(body) = par[Примечание – #body]
+#let note(body) = context par[#tr("note") – #body]
 
 /// Несколько примечаний с нумерацией:
 ///
 ///   #notes[Первое примечание.][Второе примечание.]
 #let notes(..items) = {
-  par[Примечания]
+  context par(tr("notes"))
   for (i, b) in items.pos().enumerate(start: 1) { par[#i #b] }
 }
 

@@ -1,27 +1,12 @@
 // Разделы, подразделы, пункты, содержание и приложения (п. 2.1, 2.2, 2.7).
 
 #import "common.typ": appendix-heading-numbering, appendix-mode, blank-of, config, leading-of
+#import "i18n.typ": all-variants, kind-key, structural-titles as _titles-by-lang, tr-in
 
-// Заголовки структурных элементов без номера (п. 2.1.1). Записанные так
-// заголовки первого уровня автоматически не нумеруются и выводятся по центру.
-#let structural-titles = (
-  "Реферат",
-  "Содержание",
-  "Введение",
-  "Предисловие",
-  "Заключение",
-  "Список использованных источников",
-  "Список использованной литературы",
-  "Перечень условных обозначений",
-  "Перечень условных обозначений, символов и терминов",
-  "Перечень сокращений",
-  "Перечень сокращений и обозначений",
-  "Список сокращений",
-  "Определения",
-  "Термины и определения",
-  "Обозначения и сокращения",
-  "Ведомость документов",
-)
+// Заголовки структурных элементов без номера (п. 2.1.1): русские и
+// белорусские формы. Записанные так заголовки первого уровня автоматически
+// не нумеруются и выводятся по центру.
+#let structural-titles = _titles-by-lang.values().flatten().dedup()
 
 #let structural-selector = {
   let sel = none
@@ -34,28 +19,35 @@
   sel
 }
 
-// Вид приложения хранится в поле `supplement` заголовка.
-#let appendix-kinds = ("обязательное", "рекомендуемое", "справочное", "информационное")
+// Вид приложения хранится в поле `supplement` заголовка как ключ словаря
+// (`kind-mandatory`, ...), поэтому слово выводится на языке документа.
+#let _kind-words = ("kind-mandatory", "kind-recommended", "kind-reference", "kind-informational")
 
-#let _appendix-kind(h) = {
+#let _appendix-kind(h, lang) = {
   let s = h.supplement
-  if type(s) == content and s.has("text") and s.text in appendix-kinds { s.text } else { "обязательное" }
+  let key = if type(s) == content and s.has("text") and s.text in _kind-words { s.text } else { "kind-mandatory" }
+  tr-in(lang, key)
 }
 
-// Заголовок приложения:
+// Заголовок приложения. Вид задается словом на любом из языков:
 //
 //   #appendix[Листинг программы]
 //   #appendix(kind: "справочное")[Таблицы исходных данных] <app-data>
-#let appendix(kind: "обязательное", body) = {
-  assert(kind in appendix-kinds, message: "Вид приложения: " + appendix-kinds.join(", "))
-  heading(level: 1, supplement: [#kind], body)
+//   #appendix(kind: "даведачнае")[Табліцы зыходных дадзеных]
+#let appendix(kind: auto, body) = {
+  let key = if kind == auto { "kind-mandatory" } else { kind-key(kind) }
+  assert(
+    key != none,
+    message: "Вид приложения: " + _kind-words.map(all-variants).flatten().join(", "),
+  )
+  heading(level: 1, supplement: [#key], body)
 }
 
 // Все заголовки после `#show: appendices` — приложения А, Б, В...
 #let appendices(body) = {
   appendix-mode.update(true)
   counter(heading).update(0)
-  set heading(numbering: appendix-heading-numbering, supplement: [обязательное])
+  set heading(numbering: appendix-heading-numbering, supplement: [kind-mandatory])
   body
 }
 
@@ -88,7 +80,7 @@
 
   let body = if it.level == 1 and appendix and numbered {
     // ПРИЛОЖЕНИЕ А / (обязательное) / Заголовок — по центру (п. 2.7.3).
-    align(center)[ПРИЛОЖЕНИЕ #number \ (#_appendix-kind(it)) \ #it.body]
+    align(center)[#tr-in(cfg.lang, "appendix-upper") #number \ (#_appendix-kind(it, cfg.lang)) \ #it.body]
   } else if not numbered and it.level == 1 {
     // Ненумерованные структурные элементы — по центру без отступа.
     align(center, upper(it.body))
@@ -156,7 +148,7 @@
     none
   } else {
     let num = numbering(el.numbering, ..counter(heading).at(loc))
-    if appendix [Приложение #num] else { num }
+    if appendix [#tr-in(cfg.lang, "appendix") #num] else { num }
   }
   set par(first-line-indent: 0pt, justify: false)
   set text(hyphenate: false)
@@ -165,7 +157,7 @@
   link(loc, pad(left: (el.level - 1) * cfg.outline-indent, if prefix == none {
     it.inner()
   } else {
-    let body = if appendix [(#_appendix-kind(el)) #it.inner()] else { it.inner() }
+    let body = if appendix [(#_appendix-kind(el, cfg.lang)) #it.inner()] else { it.inner() }
     grid(columns: (auto, 1fr), column-gutter: 0.25em, prefix, body)
   }))
 }

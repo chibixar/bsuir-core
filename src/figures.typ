@@ -1,6 +1,7 @@
 // Рисунки (п. 2.5), таблицы (п. 2.6) и листинги.
 
 #import "common.typ": blank-of, leading-of
+#import "i18n.typ": tr-in
 
 #let _note-marker = "bsuir-stp:table-note"
 
@@ -73,7 +74,8 @@
   let children = fields.remove("children")
   let ncols = _column-count(fields)
   let table-id = it.location()
-  let cont-text = if number == none { [Продолжение~таблицы] } else [Продолжение~таблицы~#number]
+  let cont-word = tr-in(cfg.lang, "table-continued").replace(" ", "\u{a0}")
+  let cont-text = if number == none { [#cont-word] } else [#cont-word~#number]
 
   // Метка повторяется вместе с шапкой на каждой странице таблицы; надпись
   // выводится у всех повторов, кроме первого. Номера страниц не сравниваются:
@@ -121,7 +123,7 @@
     f.insert("align", left)
     table.cell(..f, {
       set par(first-line-indent: (amount: cfg.indent, all: true), justify: true)
-      [Примечание – #b.children.slice(1).join()]
+      [#tr-in(cfg.lang, "note") – #b.children.slice(1).join()]
       parbreak()
     })
   }
