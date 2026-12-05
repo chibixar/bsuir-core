@@ -12,3 +12,4 @@
 #import "src/block-schemes/lib.typ" as block-schemes
 
 #import "src/drawing-sheet.typ": drawing-sheet
+#import "src/vedomost.typ": vedomost, vedomost-section

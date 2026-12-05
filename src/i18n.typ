@@ -81,6 +81,13 @@
     stamp-date: "Дата",
     stamp-author: "Разраб.",
     stamp-reviewer: "Пров.",
+    // Ведомость документов.
+    vedomost-title: "Ведомость документов",
+    vedomost-code: "Обозначение",
+    vedomost-name: "Наименование",
+    vedomost-note: "Примечание",
+    vedomost-graphic: "Графические документы",
+    vedomost-text: "Текстовые документы",
   ),
   be: (
     contents: "Змест",
@@ -149,6 +156,12 @@
     stamp-date: "Дата",
     stamp-author: "Распрац.",
     stamp-reviewer: "Правер.",
+    vedomost-title: "Ведамасць дакументаў",
+    vedomost-code: "Абазначэнне",
+    vedomost-name: "Найменне",
+    vedomost-note: "Заўвага",
+    vedomost-graphic: "Графічныя дакументы",
+    vedomost-text: "Тэкставыя дакументы",
   ),
 )
 
