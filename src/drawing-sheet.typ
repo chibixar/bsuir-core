@@ -1,4 +1,6 @@
 // Рамка и основная надпись для чертежей. Разметка перенесена из studing-practice.
+#import "common.typ": config
+#import "i18n.typ": languages, tr-in
 #let _border = 0.5mm
 #let _thin = 0.3mm
 #let _left = 20mm
@@ -11,7 +13,11 @@
 #let _code-height = 14mm
 #let _font = "Arial"
 
-#let _title-block(title, doc-code, author, reviewer, group, sheet, sheets, font) = {
+// Подписи штампа берутся из словаря языка (`i18n.typ`).
+#let _title-block(title, doc-code, author, reviewer, group, sheet, sheets, font, lang) = {
+  let t(key) = tr-in(lang, key)
+  // Белорусские подписи длиннее русских: в узких графах их кегль уменьшен.
+  let fit(body) = if lang == "ru" { body } else { text(size: 9pt, body) }
   set text(font: font, size: 11pt, hyphenate: false)
   set par(first-line-indent: 0pt, justify: false, leading: 0.25em)
   table(
@@ -23,22 +29,22 @@
     table.cell(x: 5, y: 0, colspan: 7, rowspan: 3, text(size: 16pt, doc-code)),
     table.cell(x: 5, y: 3, rowspan: 5, text(size: 12pt, title)),
     table.cell(x: 5, y: 8, rowspan: 3)[],
-    table.cell(x: 6, y: 3, colspan: 3)[Лит.],
+    table.cell(x: 6, y: 3, colspan: 3)[#t("stamp-lit")],
     ..range(6, 9).map(x => table.cell(x: x, y: 4, rowspan: 3)[]),
-    table.cell(x: 9, y: 3, colspan: 2)[Масса],
+    table.cell(x: 9, y: 3, colspan: 2)[#t("stamp-mass")],
     table.cell(x: 9, y: 4, colspan: 2, rowspan: 3)[],
-    table.cell(x: 11, y: 3)[#text(size: 9pt)[Масштаб]],
+    table.cell(x: 11, y: 3)[#text(size: 9pt)[#t("stamp-scale")]],
     table.cell(x: 11, y: 4, rowspan: 3)[],
-    table.cell(x: 6, y: 7, colspan: 4)[Лист #sheet],
-    table.cell(x: 10, y: 7, colspan: 2)[Листов #sheets],
+    table.cell(x: 6, y: 7, colspan: 4)[#fit[#t("stamp-sheet") #sheet]],
+    table.cell(x: 10, y: 7, colspan: 2)[#fit[#t("stamp-sheets") #sheets]],
     table.cell(x: 6, y: 8, colspan: 6, rowspan: 3, text(size: 14pt, group)),
-    table.cell(x: 0, y: 4)[#text(size: 8pt)[Изм.]],
-    table.cell(x: 1, y: 4)[#text(size: 8pt)[Лист]],
-    table.cell(x: 2, y: 4)[#text(size: 8pt)[№ докум.]],
-    table.cell(x: 3, y: 4)[#text(size: 8pt)[Подпись]],
-    table.cell(x: 4, y: 4)[#text(size: 8pt)[Дата]],
-    table.cell(x: 0, y: 5, colspan: 2)[Разраб.],
-    table.cell(x: 0, y: 6, colspan: 2)[Пров.],
+    table.cell(x: 0, y: 4)[#text(size: 8pt)[#t("stamp-change")]],
+    table.cell(x: 1, y: 4)[#text(size: 8pt)[#t("stamp-sheet-col")]],
+    table.cell(x: 2, y: 4)[#text(size: 8pt)[#t("stamp-doc-no")]],
+    table.cell(x: 3, y: 4)[#text(size: 8pt)[#t("stamp-signature")]],
+    table.cell(x: 4, y: 4)[#text(size: 8pt)[#t("stamp-date")]],
+    table.cell(x: 0, y: 5, colspan: 2)[#fit(t("stamp-author"))],
+    table.cell(x: 0, y: 6, colspan: 2)[#fit(t("stamp-reviewer"))],
     table.cell(x: 2, y: 5, author),
     table.cell(x: 2, y: 6, reviewer),
     ..range(7, 11).map(y => table.cell(x: 0, y: y, colspan: 2)[]),
@@ -161,6 +167,8 @@
   grid-stroke: auto,
   font: _font,
   grid-label-size: 11pt,
+  // Язык подписей штампа: auto — брать из `stp(lang: ...)`; «ru» или «be».
+  lang: auto,
   body,
 ) = {
   assert(paper in ("a0", "a1", "a2", "a3", "a4"), message: "Формат чертежа: a0–a4")
@@ -173,6 +181,7 @@
     message: "Номера листа и комплекта должны быть целыми, 1 ≤ sheet ≤ sheets",
   )
   assert(grid in (false, true, "square"), message: "grid: false, true или \"square\"")
+  assert(lang == auto or lang in languages, message: "lang: auto, \"ru\" или \"be\"")
   let effective-step = if grid-step == auto {
     if grid == "square" { 10mm } else { 50mm }
   } else { grid-step }
@@ -216,7 +225,8 @@
     ))
     place(top + left, dx: _left, dy: _top, _code-block(doc-code, font))
     place(bottom + right, dx: -_right, dy: -_bottom,
-      _title-block(title, doc-code, author, reviewer, group, sheet, sheets, font))
+      _title-block(title, doc-code, author, reviewer, group, sheet, sheets, font,
+        if lang == auto { config.get().lang } else { lang }))
   }
   set page(
     paper: paper, flipped: flipped,

@@ -2,6 +2,7 @@
 // работ: курсовых проектов, отчетов по лабораторным работам и т. д.
 
 #import "common.typ": blank-of, config, leading-of, no-page-number
+#import "i18n.typ": languages, strings, tr-in
 
 #let default-ministry = "Министерство образования Республики Беларусь"
 #let default-institution = (
@@ -132,6 +133,38 @@
   ),
 )
 
+// Тексты видов работ на белорусском языке: поля `doc`, `work` и надписи блока
+// «К защите допустить». Остальные поля взяты из `presets`.
+#let _be-admission = (title: "Да абароны дапусціць:", position: "Загадчык кафедры", name: none)
+
+#let presets-be = (
+  diploma-project: (doc: "Тлумачальная запіска", work: "дыпломнага праекта", admission: _be-admission),
+  diploma-work: (doc: "Тлумачальная запіска", work: "дыпломнай работы", admission: _be-admission),
+  course-project: (doc: "Тлумачальная запіска", work: "да курсавога праекта"),
+  course-work: (doc: "Тлумачальная запіска", work: "да курсавой работы"),
+  lab: (
+    doc: "Справаздача",
+    work: n => if n == none [па лабараторнай рабоце] else [па лабараторнай рабоце №~#n],
+  ),
+  practical: (
+    doc: "Справаздача",
+    work: n => if n == none [па практычнай рабоце] else [па практычнай рабоце №~#n],
+  ),
+  individual: (doc: "Індывідуальная практычная работа"),
+  typical-calc: (doc: "Тыпавы разлік"),
+  rgr: (doc: "Разлікова-графічная работа"),
+  control: (doc: "Кантрольная работа"),
+  essay: (doc: "Рэферат"),
+  practice: (doc: "Справаздача", work: "па вытворчай практыцы"),
+  research: (doc: "Справаздача", work: "аб навукова-даследчай рабоце"),
+)
+
+// Пресет вида работы для языка: тексты из `presets-be`, остальное из `presets`.
+#let _preset(kind, lang) = {
+  let base = presets.at(kind)
+  if lang == "be" { base + presets-be.at(kind, default: (:)) } else { base }
+}
+
 // Человек задается строкой «И. И. Иванов» или словарем
 // (name: "И. И. Иванов", group: "350501", position: "доцент кафедры ЭВМ").
 #let _person(p) = if type(p) == dictionary { p } else if p == none { none } else { (name: p) }
@@ -142,7 +175,7 @@
 
 #let _signature-line(width) = box(width: width, stroke: (bottom: 0.5pt), height: 0.9em)
 
-#let _admission-block(adm, cfg) = {
+#let _admission-block(adm, cfg, year-short: "г.") = {
   set par(first-line-indent: 0pt, justify: false)
   align(right, block(width: 46%, align(left, {
     if adm.at("title", default: none) != none { emph(adm.title) }
@@ -155,7 +188,7 @@
     if adm.at("date", default: false) {
       linebreak()
       v(0.3em)
-      [«#box(width: 1cm, stroke: (bottom: 0.5pt))» #box(width: 3cm, stroke: (bottom: 0.5pt)) #adm.at("year", default: "") г.]
+      [«#box(width: 1cm, stroke: (bottom: 0.5pt))» #box(width: 3cm, stroke: (bottom: 0.5pt)) #adm.at("year", default: "") #year-short]
     }
   })))
 }
@@ -192,12 +225,12 @@
     if groups.len() == 1 {
       let g = groups.first()
       let who = if many { labels.students } else { labels.student }
-      if g != none { lines.push[#who гр.~#g] }
+      if g != none { lines.push[#who #labels.group~#g] }
       for s in students { lines.push(s.name) }
     } else {
       for s in students {
         let g = s.at("group", default: none)
-        lines.push(if g == none { s.name } else [#s.name, гр.~#g])
+        lines.push(if g == none { s.name } else [#s.name, #labels.group~#g])
       }
     }
   }
@@ -218,16 +251,22 @@
 }
 
 #let _title-body(
-  kind: none, ministry: none, institution: none, faculty: none, department: none,
+  kind: none, ministry: auto, institution: auto, faculty: none, department: none,
   discipline: none, header-rows: (), number: none, topic: none, variant: none,
   code: none, subtitle: none, doc: auto, work: auto, topic-style: auto,
   signature-style: auto, admission: auto, student: none, supervisor: none,
   consultants: (), normcontrol: none, reviewer: none, signatures: auto,
-  sign-lines: false, labels: (:), city: none, year: auto,
+  sign-lines: false, labels: (:), city: none, year: auto, lang: auto,
 ) = {
-  assert(kind in presets, message: "Неизвестный вид работы «" + kind + "». Доступны: " + presets.keys().join(", "))
   let cfg = config.get()
-  let preset = presets.at(kind)
+  let lang = if lang == auto { cfg.lang } else { lang }
+  assert(lang in languages, message: "lang: " + languages.map(l => "\"" + l + "\"").join(" или "))
+  let t(key) = tr-in(lang, key)
+  let ministry = if ministry == auto { t("ministry") } else { ministry }
+  let institution = if institution == auto { t("institution") } else { institution }
+  let city = if city == auto { t("city") } else { city }
+  assert(kind in presets, message: "Неизвестный вид работы «" + kind + "». Доступны: " + presets.keys().join(", "))
+  let preset = _preset(kind, lang)
   let blank = blank-of(cfg)
   let gap = blank - leading-of(cfg)
 
@@ -243,16 +282,17 @@
   } else { admission }
   let year = if year == auto { datetime.today().year() } else { year }
   let labels = (
-    performer: "Выполнил:",
-    performers: "Выполнили:",
-    student: "студент",
-    students: "студенты",
-    checker: "Проверил:",
-    student-role: "Студент",
-    supervisor-role: "Руководитель",
-    consultants-role: "Консультанты:",
-    normcontrol-role: "Нормоконтролер",
-    reviewer-role: "Рецензент",
+    performer: t("performer"),
+    performers: t("performers"),
+    student: t("student"),
+    students: t("students"),
+    checker: t("checker"),
+    student-role: t("student-role"),
+    supervisor-role: t("supervisor-role"),
+    consultants-role: t("consultants-role"),
+    normcontrol-role: t("normcontrol-role"),
+    reviewer-role: t("reviewer-role"),
+    group: t("group-short"),
   ) + labels
 
   let students = _people(student)
@@ -279,8 +319,8 @@
     } else { ([#label], value) }
   }
   let rows = ()
-  if faculty != none { rows.push(labeled("Факультет", faculty)) }
-  if department != none { rows.push(labeled("Кафедра", department)) }
+  if faculty != none { rows.push(labeled(t("faculty"), faculty)) }
+  if department != none { rows.push(labeled(t("department"), department)) }
   for r in header-rows { rows.push(r) }
   if rows.len() > 0 {
     v(gap + cfg.line-spacing, weak: true)
@@ -289,7 +329,7 @@
 
   if admission != none {
     v(gap + cfg.line-spacing, weak: true)
-    _admission-block((year: year) + admission, cfg)
+    _admission-block((year: year) + admission, cfg, year-short: t("year-short"))
   }
 
   v(1fr)
@@ -304,11 +344,11 @@
     }
     if discipline != none {
       linebreak()
-      [по дисциплине «#discipline»]
+      [#t("by-discipline") «#discipline»]
     }
     if topic != none {
       linebreak()
-      [на тему]
+      [#t("on-topic")]
       if topic-style == "caps" {
         v(gap, weak: true)
         strong(upper(topic))
@@ -323,7 +363,7 @@
     }
     if variant != none {
       v(gap, weak: true)
-      [Вариант #variant]
+      [#t("variant") #variant]
     }
     if code != none {
       v(gap, weak: true)
@@ -341,7 +381,7 @@
       let r = ()
       for s in students {
         let g = s.at("group", default: none)
-        r.push((if g == none { labels.student-role } else [#labels.student-role гр.~#g], s.name))
+        r.push((if g == none { labels.student-role } else [#labels.student-role #labels.group~#g], s.name))
       }
       for s in supervisors { r.push((s.at("label", default: labels.supervisor-role), s.name)) }
       if consultants.len() > 0 {
@@ -375,8 +415,8 @@
 ///   )
 #let title-page(
   kind: "course-project",
-  ministry: default-ministry,
-  institution: default-institution,
+  ministry: auto,
+  institution: auto,
   faculty: none,
   department: none,
   // Дисциплина: выводится строкой «по дисциплине «...»» в названии работы.
@@ -405,8 +445,10 @@
   signatures: auto,
   sign-lines: false,
   labels: (:),
-  city: "Минск",
+  city: auto,
   year: auto,
+  // Язык титульного листа: auto — брать из `stp(lang: ...)`; «ru» или «be».
+  lang: auto,
 ) = {
   no-page-number()
   context block(width: 100%, height: 100%, breakable: false, _title-body(
@@ -416,7 +458,7 @@
     doc: doc, work: work, topic-style: topic-style, signature-style: signature-style,
     admission: admission, student: student, supervisor: supervisor,
     consultants: consultants, normcontrol: normcontrol, reviewer: reviewer,
-    signatures: signatures, sign-lines: sign-lines, labels: labels, city: city, year: year,
+    signatures: signatures, sign-lines: sign-lines, labels: labels, city: city, year: year, lang: lang,
   ))
   pagebreak(weak: true)
 }
