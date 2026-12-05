@@ -1,0 +1,37 @@
+orlov-circuits:
+  type: Book
+  title: "Асновы тэорыі электрычных ланцугоў"
+  author:
+    - "Арлоў, Іван Пятровіч"
+    - "Сідараў, Сяргей Сяргеевіч"
+  language: be
+  date: "2020"
+  page-total: 312
+  edition: 3
+  publisher:
+    name: "БДУІР"
+    location: "Мінск"
+fed-article:
+  type: Article
+  title: "Метад вузлавых патэнцыялаў у задачах аналізу ланцугоў"
+  author: "Кавальчук, Андрэй Мікалаевіч"
+  language: be
+  date: "2022"
+  volume: 4
+  issue: 2
+  page-range: "15-24"
+  parent:
+    type: Periodical
+    title: "Даклады БДУІР"
+stp-web:
+  type: Web
+  title: "Стандарт прадпрыемства СТП 01-2024"
+  author:
+    - "Пятроў, А. А."
+    - "Іваноў, Б. Б."
+    - "Сідараў, В. В."
+    - "Казлоў, Г. Г."
+  language: be
+  url:
+    value: "https://www.bsuir.by/ru/smk"
+    date: "2026-10-15"
