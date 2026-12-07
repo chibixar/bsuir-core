@@ -1,30 +1,27 @@
 // Standalone, dependency-free flowchart primitives. Coordinates are lengths.
-// Fixed dimensions: a = 20 mm, b = 2a, terminal height and connector diameter = a / 2.
+// Default GOST 19.701-90 dimensions: a = 20 mm, b = 2a, terminal height and connector diameter = a / 2.
 #let _block-width = 40mm
 #let _block-height = 20mm
 #let _terminal-height = 10mm
 #let _connector-diameter = 10mm
 
 #let _check-node-size(kind, width, height) = {
-  let expected-width = if kind == "connector" { _connector-diameter } else { _block-width }
-  let expected-height = if kind == "connector" {
-    _connector-diameter
+  if kind == "connector" {
+    assert(
+      width > 0mm and height == width,
+      message: "GOST proportions: connector must be a circle (width == height > 0mm)",
+    )
   } else if kind == "terminal" {
-    _terminal-height
+    assert(
+      height >= 5mm and calc.abs((width - 4 * height) / 1mm) < 0.01,
+      message: "GOST proportions: terminal must have width == 4 * height (2a x 0.5a)",
+    )
   } else {
-    _block-height
+    assert(
+      height >= 10mm and calc.abs((width - 2 * height) / 1mm) < 0.01,
+      message: "GOST proportions: " + kind + " must have width == 2 * height (2a x a)",
+    )
   }
-  let expected = if kind == "connector" {
-    "10 mm × 10 mm"
-  } else if kind == "terminal" {
-    "40 mm × 10 mm"
-  } else {
-    "40 mm × 20 mm"
-  }
-  assert(
-    width == expected-width and height == expected-height,
-    message: "fixed block dimensions: " + kind + " must be " + expected,
-  )
 }
 
 #let _node(kind, x, y, body, width: _block-width, height: _block-height) = {
@@ -85,10 +82,10 @@
 
 // Coordinate helper for GOST zone-grid-aligned flowcharts.
 // Pass the same (col-step, row-step) as drawing-sheet(grid: true, grid-step: ...).
-#let grid-layout(col-step: 60mm, row-step: 30mm, origin: (0mm, 0mm)) = {
+#let grid-layout(col-step: 60mm, row-step: 30mm, unit: _block-height, origin: (0mm, 0mm)) = {
   assert(
-    col-step >= _block-width and row-step >= _block-height,
-    message: "grid steps must be at least block dimensions (40mm x 20mm)",
+    unit >= 10mm and col-step >= 2 * unit and row-step >= unit,
+    message: "grid steps must be at least block dimensions (2*unit x unit)",
   )
   let (ox, oy) = origin
   let col-x(col) = ox + (col - 0.5) * col-step
@@ -102,6 +99,11 @@
   (
     col-step: col-step,
     row-step: row-step,
+    unit: unit,
+    block-width: 2 * unit,
+    block-height: unit,
+    terminal-height: unit / 2,
+    connector-diameter: unit / 2,
     origin: origin,
     // Center coordinate (x, y) of cell (col, row).
     cell: (col, row) => {
