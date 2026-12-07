@@ -14,7 +14,7 @@
 #let _font = "Arial"
 
 // Подписи штампа берутся из словаря языка (`i18n.typ`).
-#let _title-block(title, doc-code, author, reviewer, group, sheet, sheets, font, lang) = {
+#let _title-block(title, doc-code, author, reviewer, group, sheet, sheets, lit, font, lang) = {
   let t(key) = tr-in(lang, key)
   // Белорусские подписи длиннее русских: в узких графах их кегль уменьшен.
   let fit(body) = if lang == "ru" { body } else { text(size: 9pt, body) }
@@ -30,7 +30,8 @@
     table.cell(x: 5, y: 3, rowspan: 5, text(size: 12pt, title)),
     table.cell(x: 5, y: 8, rowspan: 3)[],
     table.cell(x: 6, y: 3, colspan: 3)[#t("stamp-lit")],
-    ..range(6, 9).map(x => table.cell(x: x, y: 4, rowspan: 3)[]),
+    table.cell(x: 6, y: 4, rowspan: 3)[#lit],
+    ..range(7, 9).map(x => table.cell(x: x, y: 4, rowspan: 3)[]),
     table.cell(x: 9, y: 3, colspan: 2)[#t("stamp-mass")],
     table.cell(x: 9, y: 4, colspan: 2, rowspan: 3)[],
     table.cell(x: 11, y: 3)[#text(size: 9pt)[#t("stamp-scale")]],
@@ -90,11 +91,15 @@
 }
 
 // Zone axes follow СТП 3.17.3, figure 3.45; they do not draw lines across the field.
-#let _draw-zones(width, height, step, stroke, font, label-size) = {
+// When subrows is false, top and left axes are separated at the corner with outward ticks.
+#let _draw-zones(width, height, step, stroke, font, label-size, subrows: true, row-align: "tick") = {
   let (column-width, row-height) = step
-  let x0 = _left + 10mm
-  let y0 = _top + 25mm
-  let right-limit = width - _right - 13mm
+  let x-axis = _left + 10mm
+  let x0 = if subrows { x-axis } else { _left + 15mm }
+  let y-axis = if subrows { _top + 25mm } else { _top + 22mm }
+  let y0 = if subrows { y-axis } else { _top + 27mm }
+  let right-margin = if subrows { 13mm } else { 5mm }
+  let right-limit = width - _right - right-margin
   let bottom-limit = height - _bottom - _stamp-height - 5mm
   let raw-columns = int(calc.ceil((right-limit - x0) / column-width))
   let raw-rows = int(calc.ceil((bottom-limit - y0) / row-height))
@@ -118,37 +123,56 @@
     top + left, dx: x, dy: y,
     box(width: w, height: h, align(center + horizon, text(font: font, size: label-size, body))),
   )
-  let mark-line(a, b) = place(top + left, line(start: a, end: b, stroke: stroke))
+  let mark-line(a, b, s: stroke) = place(top + left, line(start: a, end: b, stroke: s))
+  let axis-stroke = if subrows { stroke } else { calc.max(stroke, _border) }
+  let tick-stroke = if subrows { stroke } else { _thin }
+  let tick-in = if subrows { 1mm } else { 0mm }
+  let tick-out = if subrows { 1mm } else { 1.5mm }
 
-  mark-line((x0, y0), (right, y0))
-  mark-line((x0, y0), (x0, bottom))
-  mark-line((right, y0), (right, bottom))
+  mark-line((x0, y-axis), (right, y-axis), s: axis-stroke)
+  mark-line((x-axis, y0), (x-axis, bottom), s: axis-stroke)
+  if subrows {
+    mark-line((right, y0), (right, bottom), s: axis-stroke)
+  }
 
   for i in range(columns) {
     let x = x0 + i * column-width
     let end = calc.min(x + column-width, right)
     let number = if i + 1 < 10 { "0" + str(i + 1) } else { str(i + 1) }
-    mark-line((x, y0 - 1mm), (x, y0 + 1mm))
-    mark-label(x, y0 - 7mm, end - x, 5mm, number)
+    mark-line((x, y-axis - tick-out), (x, y-axis + tick-in), s: tick-stroke)
+    mark-label(x, y-axis - 7mm, end - x, 5mm, number)
   }
-  mark-line((right, y0 - 1mm), (right, y0 + 1mm))
+  mark-line((right, y-axis - tick-out), (right, y-axis + tick-in), s: tick-stroke)
 
   for i in range(rows) {
     let y = y0 + i * row-height
+    let end = calc.min(y + row-height, bottom)
     let label = letters.at(i)
-    mark-line((x0 - 1mm, y), (x0 + 1mm, y))
-    mark-label(x0 - 7mm, y - 2.5mm, 5mm, 5mm, label)
-    mark-label(right + 1mm, y - 2.5mm, 4mm, 5mm, label)
-    for j in range(4) {
-      let sub-y = y + row-height * j / 4
-      if sub-y < bottom {
-        mark-line((right - 1mm, sub-y), (right + 1mm, sub-y))
-        mark-label(right + 5mm, sub-y - 2.5mm, 4mm, 5mm, str(j))
+    mark-line((x-axis - tick-out, y), (x-axis + tick-in, y), s: tick-stroke)
+    if row-align == "center" {
+      mark-label(x-axis - 7mm, y, 5mm, end - y, label)
+    } else {
+      mark-label(x-axis - 7mm, y - 2.5mm, 5mm, 5mm, label)
+    }
+    if subrows {
+      if row-align == "center" {
+        mark-label(right + 1mm, y, 4mm, end - y, label)
+      } else {
+        mark-label(right + 1mm, y - 2.5mm, 4mm, 5mm, label)
+      }
+      for j in range(4) {
+        let sub-y = y + row-height * j / 4
+        if sub-y < bottom {
+          mark-line((right - 1mm, sub-y), (right + 1mm, sub-y), s: tick-stroke)
+          mark-label(right + 5mm, sub-y - 2.5mm, 4mm, 5mm, str(j))
+        }
       }
     }
   }
-  mark-line((x0 - 1mm, bottom), (x0 + 1mm, bottom))
-  mark-line((right - 1mm, bottom), (right + 1mm, bottom))
+  mark-line((x-axis - tick-out, bottom), (x-axis + tick-in, bottom), s: tick-stroke)
+  if subrows {
+    mark-line((right - 1mm, bottom), (right + 1mm, bottom), s: tick-stroke)
+  }
 }
 
 // Для листов A0–A4. Поля содержимого учитывают обе надписи.
@@ -162,9 +186,13 @@
   group: [],
   sheet: 1,
   sheets: 1,
+  lit: [],
   grid: false,
   grid-step: auto,
   grid-stroke: auto,
+  grid-subrows: true,
+  grid-row-align: "tick",
+  grid-origin-align: false,
   font: _font,
   grid-label-size: 11pt,
   // Язык подписей штампа: auto — брать из `stp(lang: ...)`; «ru» или «be».
@@ -181,6 +209,9 @@
     message: "Номера листа и комплекта должны быть целыми, 1 ≤ sheet ≤ sheets",
   )
   assert(grid in (false, true, "square"), message: "grid: false, true или \"square\"")
+  assert(type(grid-subrows) == bool, message: "grid-subrows: true или false")
+  assert(grid-row-align in ("tick", "center"), message: "grid-row-align: \"tick\" или \"center\"")
+  assert(type(grid-origin-align) == bool, message: "grid-origin-align: true или false")
   assert(lang == auto or lang in languages, message: "lang: auto, \"ru\" или \"be\"")
   let effective-step = if grid-step == auto {
     if grid == "square" { 10mm } else { 50mm }
@@ -214,7 +245,8 @@
       (page.width, page.height)
     }
     if grid == true {
-      _draw-zones(width, height, step, effective-stroke, font, grid-label-size)
+      _draw-zones(width, height, step, effective-stroke, font, grid-label-size,
+        subrows: grid-subrows, row-align: grid-row-align)
     } else if grid == "square" {
       _draw-grid(width, height, step, effective-stroke)
     }
@@ -225,14 +257,19 @@
     ))
     place(top + left, dx: _left, dy: _top, _code-block(doc-code, font))
     place(bottom + right, dx: -_right, dy: -_bottom,
-      _title-block(title, doc-code, author, reviewer, group, sheet, sheets, font,
+      _title-block(title, doc-code, author, reviewer, group, sheet, sheets, lit, font,
         if lang == auto { config.get().lang } else { lang }))
   }
   set page(
     paper: paper, flipped: flipped,
-    margin: if grid == true {
-      (left: _left + 15mm, right: _right + 18mm, top: _top + 30mm,
-       bottom: _bottom + _stamp-height + 10mm)
+    margin: if grid == true and grid-origin-align {
+      (left: _left + (if grid-subrows { 10mm } else { 15mm }),
+       right: _right + (if grid-subrows { 13mm } else { 5mm }),
+       top: _top + (if grid-subrows { 25mm } else { 27mm }),
+       bottom: _bottom + _stamp-height + 5mm)
+    } else if grid == true {
+      (left: _left + 15mm, right: _right + (if grid-subrows { 18mm } else { 10mm }),
+       top: _top + 30mm, bottom: _bottom + _stamp-height + 10mm)
     } else {
       (left: _left + 5mm, right: _right + 5mm, top: _top + 20mm,
        bottom: _bottom + _stamp-height + 5mm)
