@@ -64,6 +64,59 @@
   _node("connector", x, y, body, width: diameter, height: diameter)
 }
 
+// GOST 2.701 / СТП zone row letters (I and O are omitted).
+#let _zone-rows = (
+  "A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M",
+  "N", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z",
+)
+
+#let _row-index(row) = {
+  if type(row) == int {
+    assert(row >= 1, message: "grid row index must be >= 1")
+    row
+  } else if type(row) == str {
+    let idx = _zone-rows.position(r => r == row)
+    assert(idx != none, message: "unknown GOST zone row letter: " + row)
+    idx + 1
+  } else {
+    panic("grid row must be an integer >= 1 or a GOST zone letter (A..Z without I, O)")
+  }
+}
+
+// Coordinate helper for GOST zone-grid-aligned flowcharts.
+// Pass the same (col-step, row-step) as drawing-sheet(grid: true, grid-step: ...).
+#let grid-layout(col-step: 60mm, row-step: 30mm, origin: (0mm, 0mm)) = {
+  assert(
+    col-step >= _block-width and row-step >= _block-height,
+    message: "grid steps must be at least block dimensions (40mm x 20mm)",
+  )
+  let (ox, oy) = origin
+  let col-x(col) = ox + (col - 0.5) * col-step
+  let row-y(row) = {
+    if type(row) == float {
+      oy + (row - 0.5) * row-step
+    } else {
+      oy + (_row-index(row) - 0.5) * row-step
+    }
+  }
+  (
+    col-step: col-step,
+    row-step: row-step,
+    origin: origin,
+    // Center coordinate (x, y) of cell (col, row).
+    cell: (col, row) => {
+      assert(type(col) == int and col >= 1, message: "grid column must be an integer >= 1")
+      (col-x(col), row-y(row))
+    },
+    // Vertical coordinate on the grid: integer = column center, x.5 = corridor between columns.
+    col-track: col => col-x(col),
+    // Horizontal coordinate on the grid: integer/letter = row center, y.5 = corridor between rows.
+    row-track: row => row-y(row),
+    // Total canvas size (width, height) for cols x rows cells.
+    size: (cols, rows) => (cols * col-step, rows * row-step),
+  )
+}
+
 // Return a center coordinate for a new block, measured edge to edge.
 // Supply the actual width/height of the new block when it differs from defaults.
 #let relative-to(node, side, gap: 10mm, width: _block-width, height: _block-height) = {
@@ -265,6 +318,7 @@
   stroke: 0.35pt,
   arrow-size: 2mm,
   debug: false,
+  grid-step: none,
   ..items,
 ) = {
   assert(
@@ -318,6 +372,20 @@
       } else { panic("unknown scheme item: " + item.kind) }
     }
     if debug {
+      if grid-step != none {
+        let (gx, gy) = if type(grid-step) == length { (grid-step, grid-step) } else { grid-step }
+        let gstroke = (paint: rgb("#999999"), thickness: 0.25pt, dash: "dotted")
+        let cols = int(calc.floor(width / gx))
+        let rows = int(calc.floor(height / gy))
+        for c in range(1, cols + 1) {
+          let x = c * gx
+          if x < width { _line((x, 0mm), (x, height), gstroke) }
+        }
+        for r in range(1, rows + 1) {
+          let y = r * gy
+          if y < height { _line((0mm, y), (width, y), gstroke) }
+        }
+      }
       place(top + left, rect(width: width, height: height,
         stroke: (paint: blue, thickness: 0.3pt, dash: "dashed")))
       for item in all.filter(it => it.kind in node-kinds) {

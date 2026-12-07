@@ -31,6 +31,14 @@
 #let note = attached-comment(io, [x], side: "left", gap: 6mm)
 #assert.eq(note.first().points.first(), port(io, "left"))
 #assert.eq(note.last().side, "right")
+// GOST zone grid layout helper.
+#let g = grid-layout(col-step: 60mm, row-step: 30mm)
+#assert.eq((g.cell)(1, "A"), (30mm, 15mm))
+#assert.eq((g.cell)(2, "B"), (90mm, 45mm))
+#assert.eq((g.cell)(1, "J"), (30mm, 255mm)) // I is skipped per GOST
+#assert.eq((g.col-track)(1.5), 60mm)
+#assert.eq((g.row-track)(1.5), 30mm)
+#assert.eq((g.size)(3, 4), (180mm, 120mm))
 #scheme(width: 185mm, height: 150mm,
   // Deliberately place blocks before lines to exercise automatic layers.
   start, io, branch, action, end, con,

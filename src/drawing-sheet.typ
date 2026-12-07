@@ -90,11 +90,12 @@
 }
 
 // Zone axes follow СТП 3.17.3, figure 3.45; they do not draw lines across the field.
-#let _draw-zones(width, height, step, stroke, font, label-size) = {
+#let _draw-zones(width, height, step, stroke, font, label-size, subrows: true, row-align: "tick") = {
   let (column-width, row-height) = step
   let x0 = _left + 10mm
   let y0 = _top + 25mm
-  let right-limit = width - _right - 13mm
+  let right-margin = if subrows { 13mm } else { 5mm }
+  let right-limit = width - _right - right-margin
   let bottom-limit = height - _bottom - _stamp-height - 5mm
   let raw-columns = int(calc.ceil((right-limit - x0) / column-width))
   let raw-rows = int(calc.ceil((bottom-limit - y0) / row-height))
@@ -122,7 +123,9 @@
 
   mark-line((x0, y0), (right, y0))
   mark-line((x0, y0), (x0, bottom))
-  mark-line((right, y0), (right, bottom))
+  if subrows {
+    mark-line((right, y0), (right, bottom))
+  }
 
   for i in range(columns) {
     let x = x0 + i * column-width
@@ -135,20 +138,33 @@
 
   for i in range(rows) {
     let y = y0 + i * row-height
+    let end = calc.min(y + row-height, bottom)
     let label = letters.at(i)
     mark-line((x0 - 1mm, y), (x0 + 1mm, y))
-    mark-label(x0 - 7mm, y - 2.5mm, 5mm, 5mm, label)
-    mark-label(right + 1mm, y - 2.5mm, 4mm, 5mm, label)
-    for j in range(4) {
-      let sub-y = y + row-height * j / 4
-      if sub-y < bottom {
-        mark-line((right - 1mm, sub-y), (right + 1mm, sub-y))
-        mark-label(right + 5mm, sub-y - 2.5mm, 4mm, 5mm, str(j))
+    if row-align == "center" {
+      mark-label(x0 - 7mm, y, 5mm, end - y, label)
+    } else {
+      mark-label(x0 - 7mm, y - 2.5mm, 5mm, 5mm, label)
+    }
+    if subrows {
+      if row-align == "center" {
+        mark-label(right + 1mm, y, 4mm, end - y, label)
+      } else {
+        mark-label(right + 1mm, y - 2.5mm, 4mm, 5mm, label)
+      }
+      for j in range(4) {
+        let sub-y = y + row-height * j / 4
+        if sub-y < bottom {
+          mark-line((right - 1mm, sub-y), (right + 1mm, sub-y))
+          mark-label(right + 5mm, sub-y - 2.5mm, 4mm, 5mm, str(j))
+        }
       }
     }
   }
   mark-line((x0 - 1mm, bottom), (x0 + 1mm, bottom))
-  mark-line((right - 1mm, bottom), (right + 1mm, bottom))
+  if subrows {
+    mark-line((right - 1mm, bottom), (right + 1mm, bottom))
+  }
 }
 
 // Для листов A0–A4. Поля содержимого учитывают обе надписи.
@@ -165,6 +181,9 @@
   grid: false,
   grid-step: auto,
   grid-stroke: auto,
+  grid-subrows: true,
+  grid-row-align: "tick",
+  grid-origin-align: false,
   font: _font,
   grid-label-size: 11pt,
   // Язык подписей штампа: auto — брать из `stp(lang: ...)`; «ru» или «be».
@@ -181,6 +200,9 @@
     message: "Номера листа и комплекта должны быть целыми, 1 ≤ sheet ≤ sheets",
   )
   assert(grid in (false, true, "square"), message: "grid: false, true или \"square\"")
+  assert(type(grid-subrows) == bool, message: "grid-subrows: true или false")
+  assert(grid-row-align in ("tick", "center"), message: "grid-row-align: \"tick\" или \"center\"")
+  assert(type(grid-origin-align) == bool, message: "grid-origin-align: true или false")
   assert(lang == auto or lang in languages, message: "lang: auto, \"ru\" или \"be\"")
   let effective-step = if grid-step == auto {
     if grid == "square" { 10mm } else { 50mm }
@@ -214,7 +236,8 @@
       (page.width, page.height)
     }
     if grid == true {
-      _draw-zones(width, height, step, effective-stroke, font, grid-label-size)
+      _draw-zones(width, height, step, effective-stroke, font, grid-label-size,
+        subrows: grid-subrows, row-align: grid-row-align)
     } else if grid == "square" {
       _draw-grid(width, height, step, effective-stroke)
     }
@@ -230,9 +253,12 @@
   }
   set page(
     paper: paper, flipped: flipped,
-    margin: if grid == true {
-      (left: _left + 15mm, right: _right + 18mm, top: _top + 30mm,
-       bottom: _bottom + _stamp-height + 10mm)
+    margin: if grid == true and grid-origin-align {
+      (left: _left + 10mm, right: _right + (if grid-subrows { 13mm } else { 5mm }),
+       top: _top + 25mm, bottom: _bottom + _stamp-height + 5mm)
+    } else if grid == true {
+      (left: _left + 15mm, right: _right + (if grid-subrows { 18mm } else { 10mm }),
+       top: _top + 30mm, bottom: _bottom + _stamp-height + 10mm)
     } else {
       (left: _left + 5mm, right: _right + 5mm, top: _top + 20mm,
        bottom: _bottom + _stamp-height + 5mm)
