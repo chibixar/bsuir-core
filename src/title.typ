@@ -209,7 +209,7 @@
     columns: if sign-lines { (1fr, 3.5cm, 5cm) } else { (1fr, 5cm) },
     column-gutter: 0.5em,
     row-gutter: blank-of(cfg) - leading-of(cfg),
-    align: (x, y) => if x == 0 { left + bottom } else { left + bottom },
+    align: (x, y) => if sign-lines and x == 1 { left + bottom } else { left + top },
     ..cells,
   )
 }
