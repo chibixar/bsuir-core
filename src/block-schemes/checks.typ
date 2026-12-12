@@ -39,6 +39,10 @@
 #assert.eq((g.col-track)(1.5), 60mm)
 #assert.eq((g.row-track)(1.5), 30mm)
 #assert.eq((g.size)(3, 4), (180mm, 120mm))
+#assert.eq((g.zone-id)(1, "A"), "A01")
+#assert.eq((g.zone-id)(4, 3), "C04")
+#assert.eq((g.zone-id)(12, "J"), "J12")
+#assert.eq(process(0mm, 0mm, [x], zone: "B02").zone, "B02")
 #scheme(width: 185mm, height: 150mm,
   // Deliberately place blocks before lines to exercise automatic layers.
   start, io, branch, action, end, con,

@@ -92,7 +92,7 @@
 
 // Zone axes follow СТП 3.17.3, figure 3.45; they do not draw lines across the field.
 // When subrows is false, top and left axes are separated at the corner with outward ticks.
-#let _draw-zones(width, height, step, stroke, font, label-size, subrows: true, row-align: "tick") = {
+#let _draw-zones(width, height, step, stroke, font, label-size, subrows: true, row-align: "tick", cols: auto, rows: auto) = {
   let (column-width, row-height) = step
   let x-axis = _left + 10mm
   let x0 = if subrows { x-axis } else { _left + 15mm }
@@ -101,20 +101,32 @@
   let right-margin = if subrows { 13mm } else { 5mm }
   let right-limit = width - _right - right-margin
   let bottom-limit = height - _bottom - _stamp-height - 5mm
-  let raw-columns = int(calc.ceil((right-limit - x0) / column-width))
-  let raw-rows = int(calc.ceil((bottom-limit - y0) / row-height))
-  let column-remainder = right-limit - x0 - (raw-columns - 1) * column-width
-  let row-remainder = bottom-limit - y0 - (raw-rows - 1) * row-height
-  // Omit tiny partial zones to keep their labels legible. The content margin
-  // reserves the same 5 mm, so the body still stays inside the marked field.
-  let right = if raw-columns > 1 and column-remainder < 5mm {
-    x0 + (raw-columns - 1) * column-width
-  } else { right-limit }
-  let bottom = if raw-rows > 1 and row-remainder < 5mm {
-    y0 + (raw-rows - 1) * row-height
-  } else { bottom-limit }
-  let columns = int(calc.ceil((right - x0) / column-width))
-  let rows = int(calc.ceil((bottom - y0) / row-height))
+  let right = if cols != auto {
+    assert(type(cols) == int and cols >= 1, message: "grid-cols: auto или целое >= 1")
+    let target = x0 + cols * column-width
+    assert(target <= right-limit + 0.1mm, message: "grid-cols выходит за пределы поля чертежа")
+    target
+  } else {
+    let raw-columns = int(calc.ceil((right-limit - x0) / column-width))
+    let column-remainder = right-limit - x0 - (raw-columns - 1) * column-width
+    if raw-columns > 1 and column-remainder < 5mm {
+      x0 + (raw-columns - 1) * column-width
+    } else { right-limit }
+  }
+  let bottom = if rows != auto {
+    assert(type(rows) == int and rows >= 1, message: "grid-rows: auto или целое >= 1")
+    let target = y0 + rows * row-height
+    assert(target <= bottom-limit + 0.1mm, message: "grid-rows выходит за пределы поля чертежа")
+    target
+  } else {
+    let raw-rows = int(calc.ceil((bottom-limit - y0) / row-height))
+    let row-remainder = bottom-limit - y0 - (raw-rows - 1) * row-height
+    if raw-rows > 1 and row-remainder < 5mm {
+      y0 + (raw-rows - 1) * row-height
+    } else { bottom-limit }
+  }
+  let columns = if cols != auto { cols } else { int(calc.ceil((right - x0) / column-width)) }
+  let rows = if rows != auto { rows } else { int(calc.ceil((bottom - y0) / row-height)) }
   let letters = ("A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M", "N", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z")
   assert(columns <= 99, message: "Слишком много колонок зон: выберите больший шаг")
   assert(rows <= letters.len(), message: "Слишком много рядов зон: выберите больший шаг")
@@ -126,7 +138,7 @@
   let mark-line(a, b, s: stroke) = place(top + left, line(start: a, end: b, stroke: s))
   let axis-stroke = if subrows { stroke } else { calc.max(stroke, _border) }
   let tick-stroke = if subrows { stroke } else { _thin }
-  let tick-in = if subrows { 1mm } else { 0mm }
+  let tick-in = if subrows { 1mm } else { 1.5mm }
   let tick-out = if subrows { 1mm } else { 1.5mm }
 
   mark-line((x0, y-axis), (right, y-axis), s: axis-stroke)
@@ -189,6 +201,8 @@
   lit: [],
   grid: false,
   grid-step: auto,
+  grid-cols: auto,
+  grid-rows: auto,
   grid-stroke: auto,
   grid-subrows: true,
   grid-row-align: "tick",
@@ -209,6 +223,14 @@
     message: "Номера листа и комплекта должны быть целыми, 1 ≤ sheet ≤ sheets",
   )
   assert(grid in (false, true, "square"), message: "grid: false, true или \"square\"")
+  assert(
+    grid-cols == auto or (type(grid-cols) == int and grid-cols >= 1),
+    message: "grid-cols: auto или целое >= 1",
+  )
+  assert(
+    grid-rows == auto or (type(grid-rows) == int and grid-rows >= 1),
+    message: "grid-rows: auto или целое >= 1",
+  )
   assert(type(grid-subrows) == bool, message: "grid-subrows: true или false")
   assert(grid-row-align in ("tick", "center"), message: "grid-row-align: \"tick\" или \"center\"")
   assert(type(grid-origin-align) == bool, message: "grid-origin-align: true или false")
@@ -246,7 +268,7 @@
     }
     if grid == true {
       _draw-zones(width, height, step, effective-stroke, font, grid-label-size,
-        subrows: grid-subrows, row-align: grid-row-align)
+        subrows: grid-subrows, row-align: grid-row-align, cols: grid-cols, rows: grid-rows)
     } else if grid == "square" {
       _draw-grid(width, height, step, effective-stroke)
     }

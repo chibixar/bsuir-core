@@ -24,7 +24,7 @@
   }
 }
 
-#let _node(kind, x, y, body, width: _block-width, height: _block-height) = {
+#let _node(kind, x, y, body, width: _block-width, height: _block-height, zone: none) = {
   _check-node-size(kind, width, height)
   (
     kind: kind,
@@ -33,32 +33,33 @@
     width: width,
     height: height,
     body: body,
+    zone: zone,
   )
 }
 
-#let terminal(x, y, body, width: _block-width, height: _terminal-height) = {
-  _node("terminal", x, y, body, width: width, height: height)
+#let terminal(x, y, body, width: _block-width, height: _terminal-height, zone: none) = {
+  _node("terminal", x, y, body, width: width, height: height, zone: zone)
 }
-#let process(x, y, body, width: _block-width, height: _block-height) = {
-  _node("process", x, y, body, width: width, height: height)
+#let process(x, y, body, width: _block-width, height: _block-height, zone: none) = {
+  _node("process", x, y, body, width: width, height: height, zone: zone)
 }
-#let predefined(x, y, body, width: _block-width, height: _block-height) = {
-  _node("predefined", x, y, body, width: width, height: height)
+#let predefined(x, y, body, width: _block-width, height: _block-height, zone: none) = {
+  _node("predefined", x, y, body, width: width, height: height, zone: zone)
 }
-#let decision(x, y, body, width: _block-width, height: _block-height) = {
-  _node("decision", x, y, body, width: width, height: height)
+#let decision(x, y, body, width: _block-width, height: _block-height, zone: none) = {
+  _node("decision", x, y, body, width: width, height: height, zone: zone)
 }
-#let input-output(x, y, body, width: _block-width, height: _block-height) = {
-  _node("io", x, y, body, width: width, height: height)
+#let input-output(x, y, body, width: _block-width, height: _block-height, zone: none) = {
+  _node("io", x, y, body, width: width, height: height, zone: zone)
 }
-#let loop-start(x, y, body, width: _block-width, height: _block-height) = {
-  _node("loop-start", x, y, body, width: width, height: height)
+#let loop-start(x, y, body, width: _block-width, height: _block-height, zone: none) = {
+  _node("loop-start", x, y, body, width: width, height: height, zone: zone)
 }
-#let loop-end(x, y, body, width: _block-width, height: _block-height) = {
-  _node("loop-end", x, y, body, width: width, height: height)
+#let loop-end(x, y, body, width: _block-width, height: _block-height, zone: none) = {
+  _node("loop-end", x, y, body, width: width, height: height, zone: zone)
 }
-#let connector(x, y, body, diameter: _connector-diameter) = {
-  _node("connector", x, y, body, width: diameter, height: diameter)
+#let connector(x, y, body, diameter: _connector-diameter, zone: none) = {
+  _node("connector", x, y, body, width: diameter, height: diameter, zone: zone)
 }
 
 // GOST 2.701 / СТП zone row letters (I and O are omitted).
@@ -116,6 +117,15 @@
     row-track: row => row-y(row),
     // Total canvas size (width, height) for cols x rows cells.
     size: (cols, rows) => (cols * col-step, rows * row-step),
+    // GOST zone identifier for cell (col, row), e.g. "A01", "C04".
+    zone-id: (col, row) => {
+      assert(type(col) == int and col >= 1 and col <= 99, message: "grid column must be 1..99")
+      let r = _row-index(row)
+      assert(r <= _zone-rows.len(), message: "grid row exceeds GOST zone letters (max 24)")
+      let letter = _zone-rows.at(r - 1)
+      let num = if col < 10 { "0" + str(col) } else { str(col) }
+      letter + num
+    },
   )
 }
 
@@ -246,7 +256,20 @@
   }
 }
 
-#let _draw-node(n, stroke) = {
+#let _zone-badge(zx, zy, label, size, anchor: left) = {
+  let badge = box(
+    fill: white,
+    inset: (x: 0.7mm, y: 0.2mm),
+    text(size: size, label),
+  )
+  context {
+    let m = measure(badge)
+    let dx = if anchor == center { zx - m.width / 2 } else { zx }
+    place(top + left, dx: dx, dy: zy - m.height / 2, badge)
+  }
+}
+
+#let _draw-node(n, stroke, zone-size: 7.5pt) = {
   let (x, y, w, h) = (n.x, n.y, n.width, n.height)
   let (x0, y0) = (x - w / 2, y - h / 2)
   if n.kind == "terminal" {
@@ -297,6 +320,24 @@
   }
   place(top + left, dx: x0 + inset, dy: y0, box(width: w - 2 * inset, height: h,
     align(center + horizon, n.body)))
+  let zone = n.at("zone", default: none)
+  if zone != none {
+    if n.kind == "decision" {
+      _zone-badge(x0 + w * 0.25, y0 + h * 0.25, zone, zone-size, anchor: center)
+    } else if n.kind == "terminal" {
+      _zone-badge(x0 + h / 2 + 0.5mm, y0, zone, zone-size, anchor: left)
+    } else if n.kind == "predefined" {
+      _zone-badge(x0 + h * 0.15 + 1.5mm, y0, zone, zone-size, anchor: left)
+    } else if n.kind == "io" {
+      _zone-badge(x0 + _io-inset(h) + 1.5mm, y0, zone, zone-size, anchor: left)
+    } else if n.kind == "loop-start" {
+      _zone-badge(x0 + h * 0.15 + 1.5mm, y0, zone, zone-size, anchor: left)
+    } else if n.kind == "connector" {
+      _zone-badge(x0 + w * 0.25, y0 - 0.6mm, zone, zone-size, anchor: center)
+    } else {
+      _zone-badge(x0 + 2mm, y0, zone, zone-size, anchor: left)
+    }
+  }
 }
 
 // Optional layout guides: bounding boxes and actual cardinal ports.
@@ -317,6 +358,7 @@
   height: 240mm,
   font: "Arial",
   text-size: 9pt,
+  zone-size: auto,
   stroke: 0.35pt,
   arrow-size: 2mm,
   debug: false,
@@ -326,6 +368,10 @@
   assert(
     width > 0mm and height > 0mm and stroke > 0pt and arrow-size > 0mm,
     message: "canvas dimensions, stroke and arrow size must be positive",
+  )
+  assert(
+    zone-size == auto or (type(zone-size) == length and zone-size > 0pt),
+    message: "zone-size must be auto or a positive length",
   )
   block(width: width, height: height, breakable: false, {
     set text(font: font, size: text-size)
@@ -350,9 +396,10 @@
     let ordered = (all.filter(it => it.kind in ("route", "leader"))
       + all.filter(it => it.kind in node-kinds)
       + all.filter(it => it.kind in ("label", "comment")))
+    let effective-zone-size = if zone-size == auto { text-size * 0.85 } else { zone-size }
     for item in ordered {
       if item.kind in node-kinds {
-        _draw-node(item, stroke)
+        _draw-node(item, stroke, zone-size: effective-zone-size)
       } else if item.kind == "route" {
         _path(item.points, stroke, arrow: item.arrow, arrow-size: arrow-size)
       } else if item.kind == "leader" {
@@ -369,8 +416,13 @@
         let edge = if item.side == "left" { x - w / 2 } else { x + w / 2 }
         let tip = if item.side == "left" { edge + 2mm } else { edge - 2mm }
         _path(((tip, y - h / 2), (edge, y - h / 2), (edge, y + h / 2), (tip, y + h / 2)), stroke)
+        let inner = if item.side == "right" {
+          align(right + horizon, box(align(left, item.body)))
+        } else {
+          align(left + horizon, item.body)
+        }
         place(top + left, dx: x - w / 2 + 3mm, dy: y - h / 2,
-          box(width: w - 6mm, height: h, align(left + horizon, item.body)))
+          box(width: w - 6mm, height: h, inner))
       } else { panic("unknown scheme item: " + item.kind) }
     }
     if debug {
