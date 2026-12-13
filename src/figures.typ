@@ -40,17 +40,19 @@
   (head, body)
 }
 
-// Рисунок: изображение и подпись по центру, между ними и вокруг —
-// пробельная строка (п. 2.5.3, 2.5.5, приложение Н).
+// Рисунок: изображение по центру, подпись начинается ровно под левой
+// границей изображения (в пределах его ширины), между ними и вокруг — пробельная строка.
 #let render-image-figure(it, cfg) = {
   let blank = blank-of(cfg)
   let (head, body) = _label(it)
+  let avail = page.width - cfg.margin.left - cfg.margin.right
+  let w = calc.min(measure(it.body, width: avail).width, avail)
   block(width: 100%, above: blank, below: blank, breakable: false, {
     set par(first-line-indent: 0pt, justify: false)
     align(center, it.body)
     v(blank - leading-of(cfg), weak: true)
     set text(hyphenate: false)
-    align(center, if body == none { head } else [#head – #body])
+    align(center, block(width: w, align(left, if body == none { head } else [#head – #body])))
   })
 }
 

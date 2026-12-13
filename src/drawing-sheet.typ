@@ -136,13 +136,14 @@
     box(width: w, height: h, align(center + horizon, text(font: font, size: label-size, body))),
   )
   let mark-line(a, b, s: stroke) = place(top + left, line(start: a, end: b, stroke: s))
-  let axis-stroke = if subrows { stroke } else { calc.max(stroke, _border) }
+  let axis-stroke = if subrows { stroke } else { 1.2mm }
   let tick-stroke = if subrows { stroke } else { _thin }
-  let tick-in = if subrows { 1mm } else { 1.5mm }
-  let tick-out = if subrows { 1mm } else { 1.5mm }
+  let tick-in = if subrows { 1mm } else { 0mm }
+  let tick-out = if subrows { 1mm } else { 2.5mm }
 
-  mark-line((x0, y-axis), (right, y-axis), s: axis-stroke)
-  mark-line((x-axis, y0), (x-axis, bottom), s: axis-stroke)
+  let axis-pad = if subrows { 0mm } else { tick-stroke / 2 }
+  mark-line((x0 - axis-pad, y-axis), (right + axis-pad, y-axis), s: axis-stroke)
+  mark-line((x-axis, y0 - axis-pad), (x-axis, bottom + axis-pad), s: axis-stroke)
   if subrows {
     mark-line((right, y0), (right, bottom), s: axis-stroke)
   }
