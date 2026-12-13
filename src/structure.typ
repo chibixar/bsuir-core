@@ -158,6 +158,9 @@
     it.inner()
   } else {
     let body = if appendix [(#_appendix-kind(el, cfg.lang)) #it.inner()] else { it.inner() }
-    grid(columns: (auto, 1fr), column-gutter: 0.25em, prefix, body)
+    context {
+      let w = measure([#prefix#h(0.25em)]).width
+      par(first-line-indent: 0pt, hanging-indent: w, justify: false)[#prefix#h(0.25em)#body]
+    }
   }))
 }
